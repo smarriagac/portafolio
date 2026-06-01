@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════
+   OKLCH Design Tokens — sm-portfolio
+   ═══════════════════════════════════ */
+
+:root {
+  /* Light theme — OKLCH values */
+  --color-primary: oklch(0.55 0.22 280);
+  --color-primary-hover: oklch(0.50 0.22 280);
+  --color-surface: oklch(0.98 0.01 100);
+  --color-surface-alt: oklch(0.94 0.02 100);
+  --color-text: oklch(0.15 0.02 280);
+  --color-text-secondary: oklch(0.45 0.02 280);
+  --color-accent: oklch(0.65 0.28 30);
+  --color-accent-hover: oklch(0.60 0.28 30);
+  --color-muted: oklch(0.75 0.02 280);
+  --color-border: oklch(0.85 0.02 280);
+
+  /* Shadows — OKLCH with alpha */
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.06);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.08);
+  --shadow-lg: 0 8px 30px oklch(0 0 0 / 0.12);
+
+  /* Typography — fluid scale (modular ratio 1.25) */
+  --fs-display: clamp(3.5rem, 2.75rem + 3vw, 5rem);
+  --fs-h1: clamp(2.75rem, 2.25rem + 2.25vw, 3.5rem);
+  --fs-h2: clamp(2.125rem, 1.8rem + 1.75vw, 2.75rem);
+  --fs-h3: clamp(1.75rem, 1.5rem + 1.25vw, 2.125rem);
+  --fs-h4: clamp(1.375rem, 1.25rem + 1vw, 1.75rem);
+  --fs-h5: clamp(1.125rem, 1rem + 0.75vw, 1.375rem);
+  --fs-h6: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+  --fs-body: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+  --fs-small: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+
+  /* Spacing — 4px base scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Border radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+
+  /* Font families */
+  --font-sans: "Sora", system-ui, sans-serif;
+  --font-display: "Synonym", serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Semantic z-index scale */
+  --z-base: 0;
+  --z-content: 10;
+  --z-header: 100;
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+}
+
+[data-theme="dark"] {
+  --color-primary: oklch(0.65 0.22 280);
+  --color-primary-hover: oklch(0.60 0.22 280);
+  --color-surface: oklch(0.15 0.02 280);
+  --color-surface-alt: oklch(0.20 0.02 280);
+  --color-text: oklch(0.92 0.01 280);
+  --color-text-secondary: oklch(0.65 0.02 280);
+  --color-accent: oklch(0.70 0.28 30);
+  --color-accent-hover: oklch(0.65 0.28 30);
+  --color-muted: oklch(0.50 0.02 280);
+  --color-border: oklch(0.30 0.02 280);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.4);
+  --shadow-lg: 0 8px 30px oklch(0 0 0 / 0.5);
+}
+
+/* ═══════════════════════════════════
+   Tailwind theme extension
+   Maps CSS custom properties to
+   Tailwind utility classes.
+   ═══════════════════════════════════ */
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-surface: var(--color-surface);
+  --color-surface-alt: var(--color-surface-alt);
+  --color-text: var(--color-text);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-muted: var(--color-muted);
+  --color-border: var(--color-border);
+
+  --color-background: var(--color-surface);
+  --color-foreground: var(--color-text);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+}
+
+/* ═══════════════════════════════════
+   Base styles
+   ═══════════════════════════════════ */
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  /* Body line length control via container */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
