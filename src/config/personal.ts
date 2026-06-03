@@ -1,10 +1,11 @@
-export const name = "Santiago M.";
-export const title = "Desarrollador Full Stack";
+export const name = "Sebastian Marriaga";
+export const title = "Desarrollador Móvil";
 export const tagline =
-  "Creo experiencias digitales multiplataforma con Flutter, Next.js y el ecosistema JavaScript.";
+  "Ingeniero Electrónico apasionado por crear apps con Flutter y tecnologías modernas.";
 export const bio =
-  "Soy desarrollador Full Stack con más de 8 años de experiencia creando aplicaciones web y móviles. " +
-  "Trabajo con Flutter, React, Angular, Vue y Next.js para construir productos que combinan " +
-  "rendimiento, accesibilidad y diseño cuidadoso. Me apasiona la arquitectura limpia, " +
-  "las interfaces bien pensadas y el código que perdura.";
+  "Soy Ingeniero Electrónico de profesión, amante de la programación y el desarrollo de alto impacto. " +
+  "Me especializo en desarrollo móvil con Flutter y Dart, construyendo aplicaciones que " +
+  "automatizan procesos tradicionales a través de la tecnología e innovación. " +
+  "Cada día sigo practicando y aprendiendo para ofrecer soluciones competitivas y responsables.";
 export const photo = "/images/portrait.jpg";
+export const email = "smarriagac@gmail.com";

@@ -61,9 +61,9 @@ describe("projects config", () => {
     const { projects } = await import("@/config/projects");
     const allTech = projects.flatMap((p) => p.techStack);
     expect(allTech).toEqual(expect.arrayContaining(["Flutter"]));
-    expect(allTech).toEqual(expect.arrayContaining(["Next.js"]));
-    expect(allTech).toEqual(expect.arrayContaining(["React"]));
+    expect(allTech).toEqual(expect.arrayContaining(["Dart"]));
     expect(allTech).toEqual(expect.arrayContaining(["Angular"]));
+    expect(allTech).toEqual(expect.arrayContaining(["TypeScript"]));
   });
 
   it("should have at least one featured project", async () => {
@@ -95,7 +95,7 @@ describe("experience config", () => {
   it("should export an array of experiences sorted by recency", async () => {
     const { experiences } = await import("@/config/experience");
     expect(Array.isArray(experiences)).toBe(true);
-    expect(experiences.length).toBeGreaterThanOrEqual(2);
+    expect(experiences.length).toBeGreaterThanOrEqual(1);
     experiences.forEach((e) => {
       expect(e.company).toBeTruthy();
       expect(e.role).toBeTruthy();
@@ -107,13 +107,9 @@ describe("experience config", () => {
 });
 
 describe("testimonials config", () => {
-  it("should export an array of testimonials", async () => {
+  it("should export an empty array of testimonials", async () => {
     const { testimonials } = await import("@/config/testimonials");
     expect(Array.isArray(testimonials)).toBe(true);
-    expect(testimonials.length).toBeGreaterThanOrEqual(2);
-    testimonials.forEach((t) => {
-      expect(t.name).toBeTruthy();
-      expect(t.text).toBeTruthy();
-    });
+    expect(testimonials).toHaveLength(0);
   });
 });

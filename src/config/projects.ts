@@ -2,74 +2,66 @@ import type { Project } from "@/types";
 
 export const projects: Project[] = [
   {
-    slug: "ecommerce-flutter",
-    title: "E-Commerce Multiplataforma",
+    slug: "aplicacion-noticias",
+    title: "Noticias Colombia",
     description:
-      "App de comercio electrónico completa construida con Flutter y Firebase. " +
-      "Incluye catálogo de productos, carrito de compras, pasarela de pago con Stripe, " +
-      "notificaciones push y panel de administración. 50k+ descargas en Play Store.",
-    techStack: ["Flutter", "Dart", "Firebase", "Stripe"],
-    image: "/images/projects/ecommerce-flutter.jpg",
-    demoUrl: "https://play.google.com/store/apps/details?id=com.ejemplo.ecommerce",
-    githubUrl: "https://github.com/santiago-m/ecommerce-flutter",
+      "App que consume las noticias de los principales medios de comunicación de Colombia. " +
+      "Mantente informado con las últimas noticias nacionales en un solo lugar.",
+    techStack: ["Flutter", "Dart"],
+    image: "/images/projects/noticias.svg",
+    githubUrl: "https://github.com/smarriagac/Aplicacion_Noticias",
     featured: true,
   },
   {
-    slug: "dashboard-nextjs",
-    title: "Dashboard Analítico",
+    slug: "aplicacion-peliculas",
+    title: "Cartelera de Películas",
     description:
-      "Panel de control en tiempo real para métricas de negocio. " +
-      "Construido con Next.js App Router, autenticación con Auth0, gráficos interactivos " +
-      "con D3.js y exportación de reportes en PDF. SSR para SEO y rendimiento.",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "D3.js", "Auth0", "PostgreSQL"],
-    image: "/images/projects/dashboard-nextjs.jpg",
-    demoUrl: "https://dashboard-ejemplo.vercel.app",
-    githubUrl: "https://github.com/santiago-m/dashboard-nextjs",
+      "Genera una lista de las películas en carteleras y las más populares del momento. " +
+      "Consulta sinopsis, calificaciones y detalles de tus películas favoritas.",
+    techStack: ["Flutter", "Dart"],
+    image: "/images/projects/peliculas.svg",
+    githubUrl: "https://github.com/smarriagac/Aplicacion_Peliculas",
     featured: true,
   },
   {
-    slug: "crm-angular",
-    title: "CRM Empresarial",
+    slug: "inventory-app",
+    title: "Inventory App",
     description:
-      "Sistema de gestión de relaciones con clientes para una PYME local. " +
-      "Angular 17 con signals, NgRx para estado global, PrimeNG para componentes UI, " +
-      "y API REST en Node.js con Express. Migración exitosa desde jQuery legacy.",
-    techStack: ["Angular", "TypeScript", "NgRx", "PrimeNG", "Node.js", "Express"],
-    image: "/images/projects/crm-angular.jpg",
-    githubUrl: "https://github.com/santiago-m/crm-angular",
+      "Gestión de inventario de una empresa de pan por medio de códigos QR. " +
+      "Automatiza el control de stock y simplifica la administración del inventario.",
+    techStack: ["Flutter", "Dart", "Firebase"],
+    image: "/images/projects/inventory.svg",
+    githubUrl: "https://github.com/smarriagac/inventory_app",
     featured: true,
   },
   {
-    slug: "red-social-react",
-    title: "Red Social para Músicos",
+    slug: "montdebt",
+    title: "MontDebt",
     description:
-      "Plataforma social donde músicos pueden compartir obras, colaborar y descubrir talento. " +
-      "React 18 con TypeScript, TanStack Query para fetching, Socket.io para chat en vivo, " +
-      "y AWS S3 para almacenamiento de audio. PWA con soporte offline.",
-    techStack: ["React", "TypeScript", "TanStack Query", "Socket.io", "AWS S3", "PWA"],
-    image: "/images/projects/red-social-react.jpg",
-    demoUrl: "https://red-social-ejemplo.vercel.app",
+      "Aplicación para el control y seguimiento de deudas. " +
+      "Lleva un registro claro de quién te debe y a quién le debes.",
+    techStack: ["Flutter", "Dart"],
+    image: "/images/projects/montdebt.svg",
+    githubUrl: "https://github.com/smarriagac/montdebt",
   },
   {
-    slug: "gestor-vue",
-    title: "Gestor de Proyectos Ágil",
+    slug: "gifs-angular",
+    title: "GIFs App",
     description:
-      "Herramienta similar a Trello para gestión de proyectos con metodologías ágiles. " +
-      "Vue 3 Composition API, Pinia para estado, drag & drop con SortableJS, " +
-      "y Firebase Realtime Database para sincronización en tiempo real.",
-    techStack: ["Vue", "TypeScript", "Pinia", "Firebase", "SortableJS"],
-    image: "/images/projects/gestor-vue.jpg",
-    githubUrl: "https://github.com/santiago-m/gestor-vue",
+      "Explorador y buscador de GIFs construido con Angular. " +
+      "Integración con la API de Giphy para buscar y compartir tus GIFs favoritos.",
+    techStack: ["Angular", "TypeScript"],
+    image: "/images/projects/gifs.svg",
+    githubUrl: "https://github.com/smarriagac/gifs",
   },
   {
-    slug: "app-salud-flutter",
-    title: "App de Salud y Bienestar",
+    slug: "rick-and-morty",
+    title: "Rick and Morty App",
     description:
-      "Aplicación mobile para seguimiento de hábitos saludables. " +
-      "Flutter con BLoC pattern, integración con Health Fit API para datos de actividad, " +
-      "gráficos personalizados con fl_chart, y modo oscuro nativo.",
-    techStack: ["Flutter", "Dart", "BLoC", "Health API"],
-    image: "/images/projects/app-salud-flutter.jpg",
-    demoUrl: "https://play.google.com/store/apps/details?id=com.ejemplo.salud",
+      "App Flutter que consume la API de Rick and Morty. " +
+      "Explora personajes, episodios y localizaciones de la serie.",
+    techStack: ["Flutter", "Dart"],
+    image: "/images/projects/rickandmorty.svg",
+    githubUrl: "https://github.com/smarriagac/rick_and_morty",
   },
 ];

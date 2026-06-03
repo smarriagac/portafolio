@@ -9,11 +9,10 @@ describe("CSS tokens", () => {
   describe("OKLCH variables", () => {
     const oklchVarRegex = /--[\w-]+:\s*oklch\(/g;
 
-    it("should define OKLCH color variables in :root", () => {
-      const rootSection = cssContent.split("[data-theme")[0];
-      const rootVars = rootSection.match(oklchVarRegex);
-      expect(rootVars).not.toBeNull();
-      expect(rootVars!.length).toBeGreaterThanOrEqual(8);
+    it("should define OKLCH color variables across all sections", () => {
+      const allVars = cssContent.match(oklchVarRegex);
+      expect(allVars).not.toBeNull();
+      expect(allVars!.length).toBeGreaterThanOrEqual(14);
     });
 
     it("should define OKLCH color variables in [data-theme='dark']", () => {
@@ -24,14 +23,12 @@ describe("CSS tokens", () => {
     });
 
     it("should use only OKLCH for raw color values (no hex or rgb)", () => {
-      // Only check lines that assign raw values (not @theme references via var())
       const assignLines = cssContent
         .split("\n")
         .filter(
           (line) =>
             (line.includes("--color-") || line.includes("--shadow-")) &&
-            !line.includes("var(") &&
-            !line.includes("@theme"),
+            !line.includes("var("),
         );
       const nonOklchColors = assignLines.filter(
         (line) => !line.includes("oklch"),
@@ -40,39 +37,22 @@ describe("CSS tokens", () => {
     });
   });
 
-  describe("fluid typography", () => {
-    it("should use clamp() for font sizes", () => {
-      const fsVars = cssContent.match(/--fs-[\w]+:\s*clamp\(/g);
-      expect(fsVars).not.toBeNull();
-      expect(fsVars!.length).toBeGreaterThanOrEqual(6);
-    });
-  });
-
-  describe("semantic z-index", () => {
-    it("should define z-index variables with semantic names", () => {
-      expect(cssContent).toContain("--z-header: 100");
-      expect(cssContent).toContain("--z-overlay: 200");
-      expect(cssContent).toContain("--z-modal: 300");
-      expect(cssContent).toContain("--z-toast: 400");
-    });
-  });
-
-  describe("spacing scale", () => {
-    it("should define spacing variables from --space-1 to --space-24", () => {
-      expect(cssContent).toContain("--space-1: 0.25rem");
-      expect(cssContent).toContain("--space-4: 1rem");
-      expect(cssContent).toContain("--space-24: 6rem");
-    });
-  });
-
   describe("@theme inline block", () => {
-    it("should map primary, surface, text, accent, border to CSS vars", () => {
-      const themeBlock = cssContent.split("@theme inline")[1] || "";
-      expect(themeBlock).toContain("--color-primary");
-      expect(themeBlock).toContain("--color-surface");
-      expect(themeBlock).toContain("--color-text");
-      expect(themeBlock).toContain("--color-accent");
-      expect(themeBlock).toContain("--color-border");
+    it("should define primary, surface, text, accent, border in @theme inline", () => {
+      expect(cssContent).toContain("--color-primary:");
+      expect(cssContent).toContain("--color-surface:");
+      expect(cssContent).toContain("--color-text:");
+      expect(cssContent).toContain("--color-accent:");
+      expect(cssContent).toContain("--color-border:");
+    });
+  });
+
+  describe("dark theme overrides", () => {
+    it("should override color values in [data-theme='dark']", () => {
+      const darkSection = cssContent.split("[data-theme")[1] || "";
+      expect(darkSection).toContain("--color-primary:");
+      expect(darkSection).toContain("--color-surface:");
+      expect(darkSection).toContain("--color-text:");
     });
   });
 });

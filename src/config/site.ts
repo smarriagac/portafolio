@@ -1,31 +1,31 @@
 export const siteMetadata = {
-  name: "Santiago M. Portfolio",
-  title: "Santiago M. — Desarrollador Full Stack",
+  name: "Sebastian Marriaga",
+  title: "Sebastian Marriaga — Desarrollador Móvil",
   description:
-    "Portfolio profesional de Santiago M., especialista en Flutter, Next.js, Angular, React y Vue.",
+    "Portfolio profesional de Sebastian Marriaga, Ingeniero Electrónico especializado en Flutter y desarrollo móvil.",
   url: "https://sm-portfolio.dev",
-  locale: "es-AR",
+  locale: "es-CO",
 } as const;
 
 export const navLinks = [
   { label: "Inicio", href: "/" },
-  { label: "Proyectos", href: "/#proyectos" },
-  { label: "Habilidades", href: "/#habilidades" },
-  { label: "Experiencia", href: "/#experiencia" },
-  { label: "Contacto", href: "/#contacto" },
+  { label: "Proyectos", href: "/proyectos" },
+  { label: "Habilidades", href: "/habilidades" },
+  { label: "Experiencia", href: "/experiencia" },
+  { label: "Contacto", href: "/contacto" },
 ] as const;
 
 export const socialLinks = [
   {
     label: "GitHub",
-    url: "https://github.com/santiago-m",
+    url: "https://github.com/smarriagac",
   },
   {
     label: "LinkedIn",
-    url: "https://linkedin.com/in/santiago-m",
+    url: "https://www.linkedin.com/in/smarriagac",
   },
   {
     label: "Twitter",
-    url: "https://twitter.com/santiago_m",
+    url: "https://twitter.com/Smarriagac",
   },
 ] as const;
