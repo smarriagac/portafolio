@@ -12,6 +12,10 @@
 
 # testing
 /coverage
+/test-results/
+
+# gentle-ai
+.atl/
 
 # next.js
 /.next/
