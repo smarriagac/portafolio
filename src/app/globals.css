@@ -1,74 +1,73 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════
-   DESIGN TOKENS — sm-portfolio
-   Editorial Tropical · Deep navy · Coral · Gold · Green
+   DESIGN TOKENS — sm-portfolio (3D Modern & Cyber Luxe)
+   Obsidian dark · Neon Cyan · Emerald · Vibrant Coral
    ═══════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── Core palette ─────────────────────────────────────── */
-  --color-primary:        oklch(0.60 0.18 30);
-  --color-primary-hover:  oklch(0.54 0.18 30);
-  --color-primary-glass:  oklch(0.60 0.18 30 / 0.12);
+  /* ── Core palette (Dark Cyber Theme) ─────────────────── */
+  --color-primary:        oklch(0.72 0.22 220);  /* Neon Cyan */
+  --color-primary-hover:  oklch(0.78 0.22 210);
+  --color-primary-glass:  oklch(0.72 0.22 220 / 0.15);
 
-  --color-accent:         oklch(0.48 0.14 165);
-  --color-accent-glass:   oklch(0.48 0.14 165 / 0.10);
+  --color-accent:         oklch(0.75 0.24 150);  /* Emerald Glow */
+  --color-accent-glass:   oklch(0.75 0.24 150 / 0.12);
 
-  --color-gold:           oklch(0.68 0.14 80);
-  --color-gold-glass:     oklch(0.68 0.14 80 / 0.10);
+  --color-gold:           oklch(0.80 0.18 70);   /* Warm Cyber Gold */
+  --color-gold-glass:     oklch(0.80 0.18 70 / 0.12);
+
+  --color-pink:           oklch(0.68 0.24 350);
 
   /* ── Surfaces ─────────────────────────────────────────── */
-  --color-surface:        oklch(0.97 0.005 85);
-  --color-surface-alt:    oklch(0.93 0.008 85);
-  --color-surface-warm:   oklch(0.95 0.01 70);
+  --color-surface:        oklch(0.13 0.025 260);
+  --color-surface-alt:    oklch(0.18 0.03 260);
+  --color-surface-warm:   oklch(0.15 0.03 270);
 
   /* ── Text ─────────────────────────────────────────────── */
-  --color-text:           oklch(0.12 0.03 260);
-  --color-text-secondary: oklch(0.42 0.02 260);
+  --color-text:           oklch(0.98 0.005 260);
+  --color-text-secondary: oklch(0.78 0.02 260);
 
   /* ── Borders & misc ───────────────────────────────────── */
-  --color-muted:          oklch(0.72 0.01 85);
-  --color-border:         oklch(0.85 0.01 85);
-  --color-background:     oklch(0.98 0.003 85);
-  --color-foreground:     oklch(0.12 0.03 260);
+  --color-muted:          oklch(0.45 0.02 260);
+  --color-border:         oklch(1 0 0 / 0.12);
+  --color-background:     oklch(0.09 0.025 260);
+  --color-foreground:     oklch(0.98 0.005 260);
 
   /* ── Glows ────────────────────────────────────────────── */
-  --color-glow-primary:   oklch(0.60 0.18 30 / 0.06);
-  --color-glow-accent:    oklch(0.48 0.14 165 / 0.05);
-  --color-glow-gold:      oklch(0.68 0.14 80 / 0.05);
+  --color-glow-primary:   oklch(0.72 0.22 220 / 0.12);
+  --color-glow-accent:    oklch(0.75 0.24 150 / 0.10);
+  --color-glow-gold:      oklch(0.80 0.18 70 / 0.10);
 }
 
-[data-theme="dark"] {
-  /* ── Core palette ─────────────────────────────────────── */
-  --color-primary:        oklch(0.65 0.18 30);
-  --color-primary-hover:  oklch(0.60 0.18 30);
-  --color-primary-glass:  oklch(0.65 0.18 30 / 0.15);
+[data-theme="light"] {
+  --color-primary:        oklch(0.42 0.22 230);  /* Deep Vivid Cyan/Blue */
+  --color-primary-hover:  oklch(0.35 0.22 230);
+  --color-primary-glass:  oklch(0.42 0.22 230 / 0.12);
 
-  --color-accent:         oklch(0.55 0.14 165);
-  --color-accent-glass:   oklch(0.55 0.14 165 / 0.12);
+  --color-accent:         oklch(0.38 0.20 160);  /* Deep Emerald Green */
+  --color-accent-glass:   oklch(0.38 0.20 160 / 0.10);
 
-  --color-gold:           oklch(0.72 0.14 80);
-  --color-gold-glass:     oklch(0.72 0.14 80 / 0.10);
+  --color-gold:           oklch(0.50 0.18 70);
+  --color-gold-glass:     oklch(0.50 0.18 70 / 0.10);
 
-  /* ── Surfaces ─────────────────────────────────────────── */
-  --color-surface:        oklch(0.13 0.02 265);
-  --color-surface-alt:    oklch(0.17 0.02 265);
-  --color-surface-warm:   oklch(0.15 0.02 270);
+  --color-pink:           oklch(0.48 0.24 350);
 
-  /* ── Text ─────────────────────────────────────────────── */
-  --color-text:           oklch(0.93 0.005 85);
-  --color-text-secondary: oklch(0.62 0.01 85);
+  --color-surface:        oklch(0.99 0.005 260);
+  --color-surface-alt:    oklch(0.94 0.01 260);
+  --color-surface-warm:   oklch(0.96 0.01 70);
 
-  /* ── Borders & misc ───────────────────────────────────── */
-  --color-muted:          oklch(0.45 0.01 265);
-  --color-border:         oklch(0.25 0.02 265);
-  --color-background:     oklch(0.10 0.02 265);
-  --color-foreground:     oklch(0.93 0.005 85);
+  --color-text:           oklch(0.10 0.03 260);  /* Dark obsidian text */
+  --color-text-secondary: oklch(0.32 0.02 260);  /* High contrast grey text */
 
-  /* ── Glows ────────────────────────────────────────────── */
-  --color-glow-primary:   oklch(0.65 0.18 30 / 0.08);
-  --color-glow-accent:    oklch(0.55 0.14 165 / 0.06);
-  --color-glow-gold:      oklch(0.72 0.14 80 / 0.06);
+  --color-muted:          oklch(0.72 0.01 260);
+  --color-border:         oklch(0 0 0 / 0.12);
+  --color-background:     oklch(0.98 0.003 260);
+  --color-foreground:     oklch(0.10 0.03 260);
+
+  --color-glow-primary:   oklch(0.42 0.22 230 / 0.08);
+  --color-glow-accent:    oklch(0.38 0.20 160 / 0.08);
+  --color-glow-gold:      oklch(0.50 0.18 70 / 0.08);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -85,6 +84,7 @@
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -136,39 +136,93 @@
 .focus\:ring-primary:focus    { --tw-ring-color: var(--color-primary); }
 
 /* ═══════════════════════════════════════════════════════════
+   Glassmorphic 3D & Cyber Effects
+   ═══════════════════════════════════════════════════════════ */
+
+.glass-panel {
+  background: rgba(15, 22, 36, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.glass-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(0, 240, 255, 0.3);
+  box-shadow: 0 15px 40px rgba(0, 240, 255, 0.15), 0 0 20px rgba(0, 240, 255, 0.1);
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(135deg, #ffffff 0%, #00f0ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-emerald {
+  background: linear-gradient(135deg, #00f0ff 0%, #00ff9d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(135deg, #ff9f43 0%, #ffdd59 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 3D Perspective Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════════
    Base styles
    ═══════════════════════════════════════════════════════════ */
 
 body {
-  background-color: var(--color-surface);
+  background-color: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-sans), system-ui, sans-serif;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-/* ── Grain overlay ──────────────────────────────────────── */
+/* ── Cyber grid overlay ─────────────────────────────────── */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 9999;
   pointer-events: none;
-  opacity: 0.25;
+  opacity: 0.15;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.35'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 200px 200px;
 }
 
-[data-theme="dark"] body::before {
-  opacity: 0.12;
-}
-
 /* ── Selection ──────────────────────────────────────────── */
 ::selection {
-  background-color: var(--color-primary-glass);
-  color: var(--color-primary);
+  background-color: rgba(0, 240, 255, 0.25);
+  color: #00f0ff;
 }
 
 /* ── Focus ring ─────────────────────────────────────────── */
@@ -184,10 +238,11 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  body::before { opacity: 0.08; }
+  body::before { opacity: 0.05; }
 }
 
 /* ── Typography helpers ─────────────────────────────────── */
 .font-heading {
   font-family: var(--font-heading), system-ui, sans-serif;
 }
+
