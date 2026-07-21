@@ -11,13 +11,11 @@ import { cn } from "@/lib/utils";
 import { Section } from "@/components/ui/Section";
 import { FadeInView } from "@/components/animations/FadeInView";
 import { testimonials } from "@/config/testimonials";
-
-/* ── Props ──────────────────────────────────────────────── */
+import { Card3DTilt } from "@/components/3d/Card3DTilt";
+import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 
 export interface TestimonialsSectionProps
   extends HTMLAttributes<HTMLElement> {}
-
-/* ── Component ──────────────────────────────────────────── */
 
 export const TestimonialsSection = forwardRef<
   HTMLElement,
@@ -35,14 +33,12 @@ export const TestimonialsSection = forwardRef<
     setCurrent((prev) => (prev - 1 + total) % total);
   }, [total]);
 
-  // Auto-advance every 5s (only when more than 1 and not paused)
   useEffect(() => {
     if (total <= 1 || isPaused) return;
     const interval = setInterval(next, 5000);
     return () => clearInterval(interval);
   }, [total, isPaused, next]);
 
-  // Keyboard navigation
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === "ArrowLeft") {
@@ -51,7 +47,7 @@ export const TestimonialsSection = forwardRef<
         next();
       }
     },
-    [prev, next],
+    [prev, next]
   );
 
   if (total === 0) return null;
@@ -62,7 +58,7 @@ export const TestimonialsSection = forwardRef<
       id="testimonios"
       title="Testimonios"
       subtitle="Lo que dicen de mí"
-      className={cn(className)}
+      className={cn("relative z-10", className)}
       {...props}
     >
       <FadeInView>
@@ -74,113 +70,76 @@ export const TestimonialsSection = forwardRef<
           tabIndex={0}
           role="region"
           aria-label="Testimonios de clientes"
-          aria-roledescription="carousel"
         >
-          {/* Cards */}
-          <div className="relative min-h-[220px]">
-            {testimonials.map((t, i) => (
-              <div
-                key={i}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`Testimonio ${i + 1} de ${total}`}
-                aria-hidden={i !== current}
-                className={cn(
-                  "rounded-lg border border-border bg-surface p-6 shadow-sm transition-all duration-300 md:p-8",
-                  i === current
-                    ? "relative z-10 opacity-100"
-                    : "pointer-events-none absolute inset-0 opacity-0",
-                )}
-              >
-                {/* Quote */}
-                <blockquote>
-                  <p className="text-lg leading-relaxed italic text-foreground">
-                    &ldquo;{t.text}&rdquo;
-                  </p>
-                </blockquote>
+          {/* Carousel Card Container */}
+          <Card3DTilt maxTilt={6} scale={1.01} glare={true}>
+            <div className="relative min-h-[260px] rounded-2xl border border-border bg-surface-alt/90 p-8 backdrop-blur-xl shadow-md">
+              <Quote className="absolute top-6 right-6 h-10 w-10 text-primary/20" />
 
-                {/* Author */}
-                <div className="mt-6 flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary">
-                    {t.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold">{t.name}</p>
-                    <p className="text-xs text-text-secondary">
-                      {t.role}, {t.company}
+              {testimonials.map((t, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    "transition-all duration-500",
+                    i === current
+                      ? "relative z-10 opacity-100 translate-y-0"
+                      : "pointer-events-none absolute inset-0 opacity-0 p-8 translate-y-4"
+                  )}
+                >
+                  <blockquote>
+                    <p className="text-lg leading-relaxed italic text-text font-medium">
+                      &ldquo;{t.text}&rdquo;
                     </p>
+                  </blockquote>
+
+                  <div className="mt-8 flex items-center gap-4 border-t border-border pt-6">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-sm font-bold text-white shadow-md">
+                      {t.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                    </div>
+                    <div>
+                      <p className="text-base font-bold text-text">{t.name}</p>
+                      <p className="text-xs text-text-secondary font-medium">
+                        {t.role} <span className="text-primary">•</span> {t.company}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </Card3DTilt>
 
-          {/* Navigation */}
-          <div className="mt-6 flex items-center justify-center gap-4">
-            {/* Previous */}
+          {/* Navigation Controls */}
+          <div className="mt-8 flex items-center justify-center gap-6">
             <button
               type="button"
-              aria-label="Testimonio anterior"
               onClick={prev}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-alt"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-text transition-all hover:bg-primary/20 hover:border-primary"
             >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
+              <ChevronLeft className="h-5 w-5" />
             </button>
 
-            {/* Dots */}
-            <div className="flex items-center gap-2" role="tablist">
-              {testimonials.map((t, i) => (
+            <div className="flex items-center gap-2">
+              {testimonials.map((_, i) => (
                 <button
                   key={i}
                   type="button"
-                  role="tab"
-                  aria-selected={i === current}
-                  aria-label={`Testimonio ${i + 1}: ${t.name}`}
                   onClick={() => setCurrent(i)}
                   className={cn(
-                    "h-2.5 rounded-full transition-all duration-200",
+                    "h-2.5 rounded-full transition-all duration-300",
                     i === current
                       ? "w-8 bg-primary"
-                      : "w-2.5 bg-border hover:bg-text-secondary",
+                      : "w-2.5 bg-border hover:bg-text-secondary"
                   )}
                 />
               ))}
             </div>
 
-            {/* Next */}
             <button
               type="button"
-              aria-label="Siguiente testimonio"
               onClick={next}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-alt"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-text transition-all hover:bg-primary/20 hover:border-primary"
             >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
+              <ChevronRight className="h-5 w-5" />
             </button>
           </div>
         </div>

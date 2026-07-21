@@ -5,33 +5,10 @@ import Link from "next/link";
 import { useTheme } from "@/components/layouts/ThemeProvider";
 import { navLinks } from "@/config/site";
 import { cn } from "@/lib/utils";
-
-/* ── Icons ──────────────────────────────────────────────── */
-
-function SunIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2" /><path d="M12 20v2" />
-      <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
-      <path d="M2 12h2" /><path d="M20 12h2" />
-      <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-    </svg>
-  );
-}
-
-/* ── Component ──────────────────────────────────────────── */
+import { Sun, Moon, Sparkles } from "lucide-react";
 
 export function Header() {
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -42,25 +19,22 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Scroll to section from initial URL (direct access or refresh)
   useEffect(() => {
     const path = window.location.pathname;
     if (path === "/") return;
-
     const id = path.replace("/", "");
     requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: "instant" as ScrollBehavior });
     });
   }, []);
 
-  // Track active section on scroll + update URL path (no hash)
   useEffect(() => {
     const sectionIds = navLinks
       .map((l) => l.href.replace("/", ""))
       .filter(Boolean);
 
     const onScroll = () => {
-      const offset = 120; // header height + breathing room
+      const offset = 120;
       let current = "";
 
       for (const id of sectionIds) {
@@ -72,14 +46,13 @@ export function Header() {
 
       setActiveSection(current);
 
-      // Update URL path without triggering scroll
       const url = current ? `/${current}` : "/";
       if (window.location.pathname !== url) {
         history.replaceState(null, "", url);
       }
     };
 
-    onScroll(); // initial check
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -108,110 +81,116 @@ export function Header() {
   return (
     <header
       className={cn(
-        "fixed top-0 right-0 left-0 z-50",
-        "transition-all duration-300",
-        scrolled
-          ? "bg-surface/75 backdrop-blur-xl shadow-xs"
-          : "bg-transparent",
+        "fixed top-0 right-0 left-0 z-50 transition-all duration-300 py-4",
+        scrolled ? "px-4 sm:px-8 shadow-xs" : "px-6 md:px-12"
       )}
     >
       <nav
-        className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 md:px-8 lg:px-10"
         role="navigation"
         aria-label="Navegación principal"
+        className={cn(
+          "mx-auto flex max-w-6xl items-center justify-between transition-all duration-300 rounded-2xl px-6 py-3",
+          scrolled
+            ? "border border-border bg-surface/90 backdrop-blur-xl shadow-lg"
+            : "border border-border/60 bg-surface/70 backdrop-blur-md"
+        )}
       >
-        {/* Logo */}
+        {/* Brand Logo */}
         <Link
           href="/"
-          className="group relative font-heading text-xl font-bold tracking-tight text-text"
+          className="group relative flex items-center gap-2 font-heading text-xl font-black tracking-wider text-text"
         >
-          SM
-          <span className="ml-px inline-block h-[0.15em] w-[0.15em] rounded-full bg-primary transition-all duration-300 group-hover:scale-150" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white shadow-md">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <span>
+            SM<span className="text-primary font-extrabold">.dev</span>
+          </span>
         </Link>
 
-        {/* Desktop nav */}
-        <div className="hidden items-center gap-1 md:flex">
-          {navLinks.map((link) => {
-            const sectionId = link.href === "/" ? "" : link.href.replace("/", "");
-            const isActive = activeSection === sectionId;
-            return (
-              <button
-                key={link.href}
-                type="button"
-                onClick={() => handleNavClick(link.href)}
-                className={cn(
-                  "relative rounded-lg px-4 py-2 text-sm font-medium transition-colors",
-                  isActive
-                    ? "text-text"
-                    : "text-text-secondary/70 hover:text-text",
-                )}
-              >
-                {link.label}
-                {isActive && (
-                  <span className="absolute bottom-0 left-1/2 h-[2px] w-4 -translate-x-1/2 rounded-full bg-primary" />
-                )}
-              </button>
-            );
-          })}
+        {/* Desktop Nav Pills */}
+        <div className="hidden items-center gap-2 md:flex">
+          <div className="flex items-center gap-1.5 rounded-full border border-border bg-surface-alt p-1.5 backdrop-blur-md">
+            {navLinks.map((link) => {
+              const sectionId = link.href === "/" ? "" : link.href.replace("/", "");
+              const isActive = activeSection === sectionId;
+              return (
+                <button
+                  key={link.href}
+                  type="button"
+                  onClick={() => handleNavClick(link.href)}
+                  className={cn(
+                    "relative rounded-full px-4 py-1.5 text-xs font-bold tracking-wide transition-all duration-200",
+                    isActive
+                      ? "bg-primary text-white shadow-md"
+                      : "text-text-secondary hover:text-text hover:bg-surface"
+                  )}
+                >
+                  {link.label}
+                </button>
+              );
+            })}
+          </div>
+
           <span className="mx-2 h-4 w-px bg-border" />
+
+          {/* Theme Toggle Button */}
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-            className="rounded-lg p-2 text-text-secondary/50 transition-colors hover:bg-surface-alt hover:text-text"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text transition-all hover:border-primary hover:text-primary"
           >
-            {isDark ? <SunIcon /> : <MoonIcon />}
+            {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-primary" />}
           </button>
         </div>
 
-        {/* Mobile */}
-        <div className="flex items-center gap-1 md:hidden">
+        {/* Mobile Toggle */}
+        <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-            className="rounded-lg p-2 text-text-secondary/50 transition-colors hover:bg-surface-alt hover:text-text"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-text"
           >
-            {isDark ? <SunIcon /> : <MoonIcon />}
+            {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-primary" />}
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={mobileOpen}
-            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary/70 transition-colors hover:bg-surface-alt hover:text-text"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-text"
           >
-            <span className={cn(
-              "absolute block h-px w-5 rounded-full bg-current transition-all duration-300",
-              mobileOpen ? "rotate-45" : "-translate-y-1.5",
-            )} />
-            <span className={cn(
-              "absolute block h-px w-5 rounded-full bg-current transition-all duration-300",
-              mobileOpen ? "opacity-0" : "",
-            )} />
-            <span className={cn(
-              "absolute block h-px w-5 rounded-full bg-current transition-all duration-300",
-              mobileOpen ? "-rotate-45" : "translate-y-1.5",
-            )} />
+            <span
+              className={cn(
+                "absolute block h-0.5 w-4 bg-current transition-all duration-300",
+                mobileOpen ? "rotate-45" : "-translate-y-1"
+              )}
+            />
+            <span
+              className={cn(
+                "absolute block h-0.5 w-4 bg-current transition-all duration-300",
+                mobileOpen ? "-rotate-45" : "translate-y-1"
+              )}
+            />
           </button>
         </div>
       </nav>
 
-      {/* Mobile menu */}
+      {/* Mobile Menu Dropdown */}
       {mobileOpen && (
-        <div className="absolute top-full right-0 left-0 border-b border-border bg-surface/95 backdrop-blur-xl md:hidden">
-          <div className="flex flex-col gap-1 px-6 pb-8 pt-2">
-            {navLinks.map((link) => (
-              <button
-                key={link.href}
-                type="button"
-                onClick={() => handleNavClick(link.href)}
-                className="w-full rounded-lg px-3 py-3 text-left text-base font-medium text-text-secondary/70 transition-colors hover:bg-surface-alt hover:text-text"
-              >
-                {link.label}
-              </button>
-            ))}
-          </div>
+        <div className="mt-2 mx-4 rounded-2xl border border-border bg-surface/95 p-4 backdrop-blur-2xl md:hidden space-y-2 shadow-xl">
+          {navLinks.map((link) => (
+            <button
+              key={link.href}
+              type="button"
+              onClick={() => handleNavClick(link.href)}
+              className="w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-text transition-colors hover:bg-surface-alt"
+            >
+              {link.label}
+            </button>
+          ))}
         </div>
       )}
     </header>
