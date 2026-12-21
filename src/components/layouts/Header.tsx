@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { name } from "@/config/personal";
 import { cn } from "@/lib/utils";
-import { ScrollTrigger } from "@/lib/gsap";
+import { gsap, MOTION_OK, ScrollTrigger } from "@/lib/gsap";
 import {
   navKeys,
   otherLocale,
@@ -27,11 +27,15 @@ const setPageScrollLocked = (locked: boolean) => {
   document.body.style.overflow = locked ? "hidden" : "";
 };
 
+const motionOk = () =>
+  typeof window.matchMedia === "function" && window.matchMedia(MOTION_OK).matches;
+
 export function Header({ locale }: { locale: Locale }) {
   const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
   const dict = getDictionary(locale);
   const links = navKeys.map((key) => {
     const slug = slugOf(locale, key);
@@ -95,18 +99,52 @@ export function Header({ locale }: { locale: Locale }) {
     const wide = window.matchMedia("(min-width: 40rem)");
     const onWide = () => wide.matches && setOpen(false);
     setPageScrollLocked(true);
-    dialog.current?.querySelector<HTMLElement>("button")?.focus();
+    const el = dialog.current;
+    el?.querySelector<HTMLElement>("button")?.focus();
     wide.addEventListener("change", onWide);
     const button = menuButton.current;
+
+    // Entrance: the panel fades in while the links rise one after another.
+    const ctx = gsap.context(() => {
+      if (!el || !motionOk()) return;
+      gsap.from(el, { autoAlpha: 0, y: -16, duration: 0.3, ease: "power2.out" });
+      gsap.from(el.querySelectorAll("li a"), {
+        yPercent: 60,
+        autoAlpha: 0,
+        duration: 0.7,
+        stagger: 0.06,
+        delay: 0.05,
+        ease: "expo.out",
+      });
+    }, el ?? undefined);
+
     return () => {
+      ctx.revert();
+      if (el) gsap.killTweensOf(el);
+      closing.current = false;
       setPageScrollLocked(false);
       wide.removeEventListener("change", onWide);
       button?.focus();
     };
   }, [open]);
 
+  // Fades the panel out before unmounting it; without motion it closes at once.
+  const closeMenu = () => {
+    const el = dialog.current;
+    if (closing.current) return;
+    if (!el || !motionOk()) return setOpen(false);
+    closing.current = true;
+    gsap.to(el, {
+      autoAlpha: 0,
+      y: -16,
+      duration: 0.25,
+      ease: "power2.in",
+      onComplete: () => setOpen(false),
+    });
+  };
+
   const onDialogKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") return setOpen(false);
+    if (e.key === "Escape") return closeMenu();
     if (e.key !== "Tab") return;
     const items = dialog.current?.querySelectorAll<HTMLElement>("a[href], button");
     if (!items?.length) return;
@@ -124,8 +162,8 @@ export function Header({ locale }: { locale: Locale }) {
   const goFromMenu = (e: React.MouseEvent, slug: string, href: string) => {
     // Unlock the page before scrolling: a locked body would swallow the jump.
     setPageScrollLocked(false);
-    setOpen(false);
     go(e, slug, href);
+    closeMenu();
   };
 
   return (
@@ -202,7 +240,7 @@ export function Header({ locale }: { locale: Locale }) {
             </span>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={closeMenu}
               className="link -my-3 py-3 text-sm font-bold text-ink"
             >
               {dict.nav.close}

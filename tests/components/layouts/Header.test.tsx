@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Header } from "@/components/layouts/Header";
 import { locales, localizedPath, navKeys, otherLocale, slugOf } from "@/i18n/config";
@@ -181,5 +181,29 @@ describe.each(locales)("Header mobile menu (%s)", (locale) => {
       localizedPath(locale, `/${slugOf(locale, "skills")}`),
     );
     target.remove();
+  });
+});
+
+describe("Header mobile menu motion", () => {
+  const dict = getDictionary("es");
+
+  it("keeps the panel mounted while it fades out, then removes it", async () => {
+    const user = userEvent.setup();
+    window.matchMedia = vi.fn().mockImplementation(() => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+    render(<Header locale="es" />);
+
+    await user.click(screen.getByRole("button", { name: dict.nav.menu }));
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: dict.nav.close }));
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument(), {
+      timeout: 2000,
+    });
+    await waitFor(() => expect(document.body.style.overflow).toBe(""));
   });
 });
