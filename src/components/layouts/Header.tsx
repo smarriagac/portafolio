@@ -2,22 +2,39 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { navLinks } from "@/config/site";
 import { name } from "@/config/personal";
 import { cn } from "@/lib/utils";
 import { ScrollTrigger } from "@/lib/gsap";
+import {
+  navKeys,
+  otherLocale,
+  localizedPath,
+  sectionKeyOf,
+  slugOf,
+  locales,
+  type Locale,
+} from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 
-function sectionId(href: string) {
-  return href.replace("/", "");
+/** Section slug of a pathname such as `/proyectos` or `/en/projects`. */
+function slugFromPath(pathname: string) {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length && (locales as readonly string[]).includes(parts[0])) parts.shift();
+  return parts[0] ?? "";
 }
 
-export function Header() {
+export function Header({ locale }: { locale: Locale }) {
   const [active, setActive] = useState("");
+  const dict = getDictionary(locale);
+  const links = navKeys.map((key) => {
+    const slug = slugOf(locale, key);
+    return { key, slug, label: dict.nav[key], href: localizedPath(locale, `/${slug}`) };
+  });
 
-  // Deep links such as /proyectos are rewritten to "/" by the middleware,
+  // Deep links such as /proyectos are rewritten to the locale home by the proxy,
   // so the matching section is scrolled into view on load.
   useEffect(() => {
-    const id = sectionId(window.location.pathname);
+    const id = slugFromPath(window.location.pathname);
     if (!id) return;
     requestAnimationFrame(() =>
       document.getElementById(id)?.scrollIntoView({ behavior: "instant" }),
@@ -26,31 +43,28 @@ export function Header() {
 
   // Highlight the section currently under the header.
   useEffect(() => {
-    const triggers = navLinks
-      .filter((l) => l.href !== "/")
-      .map((l) => {
-        const id = sectionId(l.href);
-        const el = document.getElementById(id);
-        if (!el) return null;
-        return ScrollTrigger.create({
-          trigger: el,
-          start: "top 45%",
-          end: "bottom 45%",
-          onToggle: (self) => {
-            setActive((prev) => (self.isActive ? id : prev === id ? "" : prev));
-          },
-        });
+    const triggers = navKeys.map((key) => {
+      const id = slugOf(locale, key);
+      const el = document.getElementById(id);
+      if (!el) return null;
+      return ScrollTrigger.create({
+        trigger: el,
+        start: "top 45%",
+        end: "bottom 45%",
+        onToggle: (self) => {
+          setActive((prev) => (self.isActive ? id : prev === id ? "" : prev));
+        },
       });
+    });
     return () => triggers.forEach((t) => t?.kill());
-  }, []);
+  }, [locale]);
 
-  const go = (e: React.MouseEvent, href: string) => {
-    const id = sectionId(href);
-    const target = id ? document.getElementById(id) : null;
-    if (!id) {
+  const go = (e: React.MouseEvent, slug: string, href: string) => {
+    const target = slug ? document.getElementById(slug) : null;
+    if (!slug) {
       e.preventDefault();
       window.scrollTo({ top: 0 });
-      history.replaceState(null, "", "/");
+      history.replaceState(null, "", localizedPath(locale));
       return;
     }
     if (!target) return;
@@ -59,40 +73,53 @@ export function Header() {
     history.replaceState(null, "", href);
   };
 
+  // The language switch lands on the same section of the other locale.
+  const other = otherLocale(locale);
+  const activeKey = sectionKeyOf(active);
+  const switchHref = localizedPath(
+    other,
+    activeKey ? `/${slugOf(other, activeKey)}` : "/",
+  );
+
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-rule bg-paper/90 backdrop-blur-sm">
-      <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-6">
+      <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-4 sm:gap-6">
         <Link
-          href="/"
-          onClick={(e) => go(e, "/")}
+          href={localizedPath(locale)}
+          onClick={(e) => go(e, "", localizedPath(locale))}
           className="hidden text-sm font-bold tracking-tight sm:block"
         >
           {name}
         </Link>
-        <nav aria-label="Principal" className="w-full sm:w-auto">
+        <nav aria-label={dict.nav.label} className="w-full sm:w-auto">
           <ul className="flex items-center justify-between gap-5 text-[0.8125rem] font-medium sm:justify-end sm:gap-8 sm:text-sm">
-            {navLinks
-              .filter((l) => l.href !== "/")
-              .map((l) => {
-                const current = active === sectionId(l.href);
-                return (
-                  <li key={l.href}>
-                    <a
-                      href={l.href}
-                      onClick={(e) => go(e, l.href)}
-                      aria-current={current ? "true" : undefined}
-                      className={cn(
-                        "link",
-                        current ? "text-accent" : "text-ink",
-                      )}
-                    >
-                      {l.label}
-                    </a>
-                  </li>
-                );
-              })}
+            {links.map((l) => {
+              const current = active === l.slug;
+              return (
+                <li key={l.key}>
+                  <a
+                    href={l.href}
+                    onClick={(e) => go(e, l.slug, l.href)}
+                    aria-current={current ? "true" : undefined}
+                    className={cn("link", current ? "text-accent" : "text-ink")}
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
+        {/* A plain anchor: switching locale swaps the whole document, so it must be a full navigation. */}
+        <a
+          href={switchHref}
+          hrefLang={other}
+          lang={other}
+          aria-label={dict.nav.switchLabel}
+          className="link shrink-0 text-[0.8125rem] font-bold sm:text-sm"
+        >
+          {dict.nav.switchText}
+        </a>
       </div>
     </header>
   );

@@ -1,22 +1,25 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { AppsSection } from "@/features/apps/AppsSection";
-import { playStoreUrl, publishedApps } from "@/config/apps";
+import { getApps, playStoreUrl } from "@/config/apps";
+import { fmt, locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 
-describe("AppsSection", () => {
-  it("renders the section heading and one article per published app", () => {
-    render(<AppsSection />);
-    expect(
-      screen.getByRole("heading", { level: 2, name: /apps y plataformas/i }),
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole("article")).toHaveLength(publishedApps.length);
+describe.each(locales)("AppsSection (%s)", (locale) => {
+  const t = getDictionary(locale).apps;
+  const apps = getApps(locale);
+
+  it("renders the localized heading and one article per app", () => {
+    render(<AppsSection locale={locale} />);
+    expect(screen.getByRole("heading", { level: 2, name: t.title })).toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(apps.length);
   });
 
-  it("links every app to its Google Play listing by package id", () => {
-    render(<AppsSection />);
-    for (const app of publishedApps.filter((a) => a.packageId)) {
+  it("links every store app to its Google Play listing by package id", () => {
+    render(<AppsSection locale={locale} />);
+    for (const app of apps.filter((a) => a.packageId)) {
       const link = screen.getByRole("link", {
-        name: `${app.name} — ver en Google Play`,
+        name: fmt(t.viewOnPlayAria, { name: app.name }),
       });
       expect(link).toHaveAttribute("href", playStoreUrl(app.packageId!));
       expect(link.getAttribute("href")).toContain(`id=${app.packageId}`);
@@ -24,22 +27,21 @@ describe("AppsSection", () => {
   });
 
   it("does not link projects that have no public URL", () => {
-    render(<AppsSection />);
-    expect(screen.getByText("Repositorio privado")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: /ubikte/i }),
-    ).not.toBeInTheDocument();
+    render(<AppsSection locale={locale} />);
+    const ubikte = apps.find((a) => a.slug === "ubikte")!;
+    expect(screen.getByText(ubikte.availability!)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /ubikte/i })).not.toBeInTheDocument();
   });
 
-  it("shows every screenshot with alt text inside a labelled region", () => {
-    render(<AppsSection />);
-    for (const app of publishedApps) {
+  it("shows every localized screenshot with alt text inside a labelled region", () => {
+    render(<AppsSection locale={locale} />);
+    for (const app of apps) {
       const region = screen.getByRole("region", {
-        name: `Capturas de ${app.name}`,
+        name: fmt(t.screenshotsLabel, { name: app.name }),
       });
       const images = within(region).getAllByRole("img");
       expect(images).toHaveLength(app.screenshots.length);
-      for (const img of images) expect(img).toHaveAttribute("alt");
+      app.screenshots.forEach((s, i) => expect(images[i]).toHaveAttribute("alt", s.alt));
     }
   });
 });

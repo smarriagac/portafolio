@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Header } from "@/components/layouts/Header";
-import { navLinks } from "@/config/site";
+import { locales, localizedPath, navKeys, otherLocale, slugOf } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 
 vi.mock("next/link", () => ({
   default: ({
@@ -22,18 +23,20 @@ beforeEach(() => {
   history.replaceState(null, "", "/");
 });
 
-describe("Header", () => {
-  it("renders a labelled primary navigation", () => {
-    render(<Header />);
-    expect(screen.getByRole("navigation", { name: "Principal" })).toBeInTheDocument();
+describe.each(locales)("Header (%s)", (locale) => {
+  const dict = getDictionary(locale);
+
+  it("renders a primary navigation labelled in the locale", () => {
+    render(<Header locale={locale} />);
+    expect(screen.getByRole("navigation", { name: dict.nav.label })).toBeInTheDocument();
   });
 
-  it("renders every section link from the site config", () => {
-    render(<Header />);
-    for (const link of navLinks.filter((l) => l.href !== "/")) {
-      expect(screen.getByRole("link", { name: link.label })).toHaveAttribute(
+  it("renders every section link with the locale's label and path", () => {
+    render(<Header locale={locale} />);
+    for (const key of navKeys) {
+      expect(screen.getByRole("link", { name: dict.nav[key] })).toHaveAttribute(
         "href",
-        link.href,
+        localizedPath(locale, `/${slugOf(locale, key)}`),
       );
     }
   });
@@ -41,22 +44,49 @@ describe("Header", () => {
   it("scrolls to the section and updates the URL on click", async () => {
     const user = userEvent.setup();
     const target = document.createElement("section");
-    target.id = "proyectos";
+    target.id = slugOf(locale, "projects");
     document.body.appendChild(target);
-    render(<Header />);
+    render(<Header locale={locale} />);
 
-    await user.click(screen.getByRole("link", { name: "Proyectos" }));
+    await user.click(screen.getByRole("link", { name: dict.nav.projects }));
 
-    expect(target.scrollIntoView).toBeDefined();
-    expect(window.location.pathname).toBe("/proyectos");
+    expect(target.scrollIntoView).toHaveBeenCalled();
+    expect(window.location.pathname).toBe(
+      localizedPath(locale, `/${slugOf(locale, "projects")}`),
+    );
     target.remove();
   });
 
-  it("returns to the top when the name is clicked", async () => {
+  it("returns to the top of its own locale when the name is clicked", async () => {
     const user = userEvent.setup();
-    render(<Header />);
+    render(<Header locale={locale} />);
     await user.click(screen.getByRole("link", { name: "Sebastian Marriaga" }));
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
-    expect(window.location.pathname).toBe("/");
+    expect(window.location.pathname).toBe(localizedPath(locale));
+  });
+
+  it("offers a switch to the other locale", () => {
+    render(<Header locale={locale} />);
+    const other = otherLocale(locale);
+    const link = screen.getByRole("link", { name: dict.nav.switchLabel });
+    expect(link).toHaveTextContent(dict.nav.switchText);
+    expect(link).toHaveAttribute("href", localizedPath(other));
+    expect(link).toHaveAttribute("hreflang", other);
+  });
+
+  it("scrolls to the deep-linked section on load", () => {
+    const target = document.createElement("section");
+    target.id = slugOf(locale, "contact");
+    document.body.appendChild(target);
+    history.replaceState(null, "", localizedPath(locale, `/${slugOf(locale, "contact")}`));
+    const raf = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((cb) => (cb(0), 0));
+
+    render(<Header locale={locale} />);
+
+    expect(target.scrollIntoView).toHaveBeenCalledWith({ behavior: "instant" });
+    raf.mockRestore();
+    target.remove();
   });
 });

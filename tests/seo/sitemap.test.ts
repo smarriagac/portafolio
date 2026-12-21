@@ -1,46 +1,40 @@
 import { describe, it, expect } from "vitest";
+import sitemap from "@/app/sitemap";
+import { locales, localizedPath, slugOf } from "@/i18n/config";
 
 describe("Sitemap", () => {
-  it("exports a default function", async () => {
-    const sitemap = await import("@/app/sitemap");
-    expect(typeof sitemap.default).toBe("function");
+  const entries = sitemap();
+
+  it("returns entries for every locale", () => {
+    expect(entries.length).toBeGreaterThanOrEqual(10);
   });
 
-  it("returns an array of sitemap entries", async () => {
-    const sitemap = await import("@/app/sitemap");
-    const entries = await sitemap.default();
-    expect(Array.isArray(entries)).toBe(true);
-    expect(entries.length).toBeGreaterThanOrEqual(5);
-  });
-
-  it("each entry has url and lastModified fields", async () => {
-    const sitemap = await import("@/app/sitemap");
-    const entries = await sitemap.default();
-
+  it("each entry has an absolute url and lastModified", () => {
     for (const entry of entries) {
-      expect(entry).toHaveProperty("url");
-      expect(entry).toHaveProperty("lastModified");
-      expect(typeof entry.url).toBe("string");
       expect(entry.url).toMatch(/^https?:\/\//);
+      expect(entry).toHaveProperty("lastModified");
     }
   });
 
-  it("includes the home page as first entry", async () => {
-    const sitemap = await import("@/app/sitemap");
-    const entries = await sitemap.default();
+  it("starts with the Spanish home and includes the English home", () => {
     expect(entries[0].url).toMatch(/sm-portfolio\.dev$/);
+    expect(entries.some((e) => e.url.endsWith("/en"))).toBe(true);
   });
 
-  it("includes all section anchors", async () => {
-    const sitemap = await import("@/app/sitemap");
-    const entries = await sitemap.default();
-    const urls = entries.map((e: { url: string }) => e.url);
+  it.each(locales)("includes the %s section anchors with that locale's slugs", (locale) => {
+    const urls = entries.map((e) => e.url);
+    for (const key of ["projects", "skills", "experience", "contact"] as const) {
+      expect(
+        urls.some((u) => u.endsWith(`${localizedPath(locale)}#${slugOf(locale, key)}`)),
+      ).toBe(true);
+    }
+  });
 
-    // Should include at least the main sections
-    const sections = ["proyectos", "habilidades", "experiencia", "contacto"];
-    for (const section of sections) {
-      const hasSection = urls.some((u: string) => u.includes(`#${section}`));
-      expect(hasSection).toBe(true);
+  it("links the locales to each other from each home entry", () => {
+    const homes = entries.filter((e) => !e.url.includes("#"));
+    expect(homes).toHaveLength(locales.length);
+    for (const home of homes) {
+      expect(Object.keys(home.alternates?.languages ?? {})).toEqual([...locales]);
     }
   });
 });

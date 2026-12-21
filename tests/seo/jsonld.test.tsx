@@ -16,6 +16,10 @@ vi.mock("next/link", () => ({
     <a href={href} {...props}>{children}</a>,
 }));
 
+import RootLayout from "@/app/[lang]/layout";
+import { getPersonal } from "@/config/personal";
+import { locales, localizedPath, type Locale } from "@/i18n/config";
+
 beforeEach(() => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: false,
@@ -25,45 +29,34 @@ beforeEach(() => {
   }));
 });
 
-describe("JSON-LD Structured Data", () => {
-  it("adds Person schema script tag to the page", async () => {
-    // Import the layout which should include JSON-LD
-    // We test via dynamic import since the layout has mocks
-    const RootLayout = (await import("@/app/layout")).default;
-    render(<RootLayout>Test content</RootLayout>);
+const renderLd = async (lang: Locale) => {
+  render(await RootLayout({ children: "Test content", params: Promise.resolve({ lang }) }));
+  const scripts = document.querySelectorAll('script[type="application/ld+json"]');
+  return { scripts, json: JSON.parse(scripts[0]?.textContent || "{}") };
+};
 
-    // Should have a JSON-LD script tag
-    const scripts = document.querySelectorAll(
-      'script[type="application/ld+json"]',
-    );
+describe.each(locales)("JSON-LD Structured Data (%s)", (locale) => {
+  it("adds a single Person schema script tag to the page", async () => {
+    const { scripts } = await renderLd(locale);
     expect(scripts.length).toBe(1);
   });
 
-  it("Person schema contains name and description", async () => {
-    const RootLayout = (await import("@/app/layout")).default;
-    render(<RootLayout>Test content</RootLayout>);
-
-    const script = document.querySelector(
-      'script[type="application/ld+json"]',
-    );
-    expect(script).not.toBeNull();
-
-    const json = JSON.parse(script?.textContent || "{}");
+  it("describes the person in the page's language", async () => {
+    const { json } = await renderLd(locale);
+    const personal = getPersonal(locale);
     expect(json["@type"]).toBe("Person");
-    expect(json.name).toBeDefined();
-    expect(json.description).toBeDefined();
-    expect(json.url).toBeDefined();
+    expect(json.name).toBe("Sebastian Marriaga");
+    expect(json.description).toBe(personal.bio);
+    expect(json.jobTitle).toBe(personal.title);
   });
 
-  it("Person schema includes sameAs social links", async () => {
-    const RootLayout = (await import("@/app/layout")).default;
-    render(<RootLayout>Test content</RootLayout>);
+  it("points at the locale's own URL", async () => {
+    const { json } = await renderLd(locale);
+    expect(json.url.endsWith(localizedPath(locale))).toBe(true);
+  });
 
-    const script = document.querySelector(
-      'script[type="application/ld+json"]',
-    );
-    const json = JSON.parse(script?.textContent || "{}");
-
+  it("includes sameAs social links", async () => {
+    const { json } = await renderLd(locale);
     expect(Array.isArray(json.sameAs)).toBe(true);
     expect(json.sameAs.length).toBeGreaterThanOrEqual(1);
   });

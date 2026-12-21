@@ -1,30 +1,35 @@
 import type { MetadataRoute } from "next";
 import { siteMetadata } from "@/config/site";
+import { locales, localizedPath, slugOf, type SectionKey } from "@/i18n/config";
 
-const sections = [
-  { slug: "proyectos", priority: 0.9 },
-  { slug: "habilidades", priority: 0.8 },
-  { slug: "experiencia", priority: 0.8 },
-  { slug: "contacto", priority: 0.7 },
-] as const;
+const sections: { key: SectionKey; priority: number }[] = [
+  { key: "projects", priority: 0.9 },
+  { key: "skills", priority: 0.8 },
+  { key: "experience", priority: 0.8 },
+  { key: "contact", priority: 0.7 },
+];
+
+// The Spanish home keeps its historical URL without a trailing slash.
+const absolute = (path: string) => siteMetadata.url + (path === "/" ? "" : path);
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = siteMetadata.url;
+  const languages = Object.fromEntries(
+    locales.map((l) => [l, absolute(localizedPath(l))]),
+  );
 
-  const entries: MetadataRoute.Sitemap = [
+  return locales.flatMap((locale) => [
     {
-      url: baseUrl,
+      url: absolute(localizedPath(locale)),
       lastModified: new Date(),
-      changeFrequency: "monthly",
+      changeFrequency: "monthly" as const,
       priority: 1,
+      alternates: { languages },
     },
-    ...sections.map(({ slug, priority }) => ({
-      url: `${baseUrl}/#${slug}`,
+    ...sections.map(({ key, priority }) => ({
+      url: `${siteMetadata.url}${localizedPath(locale)}#${slugOf(locale, key)}`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority,
     })),
-  ];
-
-  return entries;
+  ]);
 }

@@ -2,20 +2,24 @@
 
 import { useRef } from "react";
 import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
-import { name, tagline } from "@/config/personal";
-import { experiences } from "@/config/experience";
+import { name, getPersonal } from "@/config/personal";
+import { getExperiences } from "@/config/experience";
+import { slugOf, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 
 const WIDE = 125;
 const NARROW = 62;
 
-export function HeroSection() {
+export function HeroSection({ locale }: { locale: Locale }) {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   const [firstName, ...rest] = name.split(" ");
   const lastName = rest.join(" ");
-  const current = experiences[0];
+  const current = getExperiences(locale)[0];
+  const { tagline } = getPersonal(locale);
+  const { hero } = getDictionary(locale);
 
   useGSAP(
     () => {
@@ -139,7 +143,7 @@ export function HeroSection() {
   );
 
   return (
-    <section ref={root} id="inicio" aria-label="Inicio">
+    <section ref={root} id={slugOf(locale, "home")} aria-label={hero.label}>
       <div
         ref={stage}
         className="flex h-svh flex-col justify-between pt-[var(--header-h)]"
@@ -173,13 +177,13 @@ export function HeroSection() {
           </p>
           <ul className="flex gap-6 text-sm font-semibold sm:col-span-3 sm:justify-end">
             <li>
-              <a href="#proyectos" className="link">
-                Ver proyectos
+              <a href={`#${slugOf(locale, "projects")}`} className="link">
+                {hero.viewProjects}
               </a>
             </li>
             <li>
-              <a href="#contacto" className="link">
-                Contactar
+              <a href={`#${slugOf(locale, "contact")}`} className="link">
+                {hero.contact}
               </a>
             </li>
           </ul>
