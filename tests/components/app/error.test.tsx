@@ -1,32 +1,38 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import ErrorPage from "@/app/error";
+import ErrorPage from "@/app/[lang]/error";
+import { locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 
-describe("Error page", () => {
+const params = vi.hoisted(() => ({ lang: "es" as string | undefined }));
+vi.mock("next/navigation", () => ({ useParams: () => params }));
+
+describe.each(locales)("Error page (%s)", (locale) => {
+  const t = getDictionary(locale).error;
   const mockReset = vi.fn();
 
-  it("renders error message", () => {
-    render(<ErrorPage error={new Error("Algo salió mal")} reset={mockReset} />);
-    expect(screen.getByText(/algo salió mal/i)).toBeInTheDocument();
+  beforeEach(() => {
+    params.lang = locale;
+    mockReset.mockClear();
   });
 
-  it("renders retry button", () => {
-    render(<ErrorPage error={new Error("Error")} reset={mockReset} />);
-    const retryBtn = screen.getByRole("button", { name: /intentar de nuevo/i });
-    expect(retryBtn).toBeInTheDocument();
+  it("renders the localized error title and description", () => {
+    render(<ErrorPage error={new Error("boom")} reset={mockReset} />);
+    expect(screen.getByRole("heading", { name: t.title })).toBeInTheDocument();
+    expect(screen.getByText(t.body)).toBeInTheDocument();
   });
 
-  it("calls reset when retry button is clicked", () => {
-    render(<ErrorPage error={new Error("Error")} reset={mockReset} />);
-    const retryBtn = screen.getByRole("button", { name: /intentar de nuevo/i });
-    fireEvent.click(retryBtn);
+  it("calls reset when the localized retry button is clicked", () => {
+    render(<ErrorPage error={new Error("boom")} reset={mockReset} />);
+    fireEvent.click(screen.getByRole("button", { name: t.retry }));
     expect(mockReset).toHaveBeenCalledTimes(1);
   });
+});
 
-  it("renders error description text", () => {
-    render(<ErrorPage error={new Error("Error")} reset={mockReset} />);
-    expect(
-      screen.getByText(/hubo un error/i),
-    ).toBeInTheDocument();
+describe("Error page without a locale in the route", () => {
+  it("falls back to Spanish", () => {
+    params.lang = undefined;
+    render(<ErrorPage error={new Error("boom")} reset={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: getDictionary("es").error.title })).toBeInTheDocument();
   });
 });

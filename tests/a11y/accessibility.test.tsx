@@ -27,6 +27,12 @@ vi.mock("next/link", () => ({
 
 import { render } from "@testing-library/react";
 import axe from "axe-core";
+import { locales, type Locale } from "@/i18n/config";
+
+const renderHome = async (lang: Locale) => {
+  const Home = (await import("@/app/[lang]/page")).default;
+  return render(await Home({ params: Promise.resolve({ lang }) }));
+};
 
 beforeEach(() => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -37,10 +43,9 @@ beforeEach(() => {
   }));
 });
 
-describe("Accessibility — home page", () => {
+describe.each(locales)("Accessibility — home page (%s)", (locale) => {
   it("has no axe-core violations on the home page", async () => {
-    const Home = (await import("@/app/page")).default;
-    const { container } = render(<Home />);
+    const { container } = await renderHome(locale);
 
     const result = await axe.run(container, {
       runOnly: {
@@ -79,8 +84,7 @@ describe("Accessibility — home page", () => {
   }, 30000);
 
   it("has proper heading hierarchy (h1 first, no skips)", async () => {
-    const Home = (await import("@/app/page")).default;
-    const { container } = render(<Home />);
+    const { container } = await renderHome(locale);
 
     const headings = container.querySelectorAll("h1, h2, h3, h4, h5, h6");
     expect(headings.length).toBeGreaterThanOrEqual(1);
@@ -89,16 +93,14 @@ describe("Accessibility — home page", () => {
   });
 
   it("has semantic landmarks (main, section, nav)", async () => {
-    const Home = (await import("@/app/page")).default;
-    const { container } = render(<Home />);
+    const { container } = await renderHome(locale);
 
     const sections = container.querySelectorAll("section");
     expect(sections.length).toBeGreaterThanOrEqual(6);
   });
 
   it("has sufficient color contrast for text", async () => {
-    const Home = (await import("@/app/page")).default;
-    const { container } = render(<Home />);
+    const { container } = await renderHome(locale);
 
     const result = await axe.run(container, {
       runOnly: {

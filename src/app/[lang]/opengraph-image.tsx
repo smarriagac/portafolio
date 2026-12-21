@@ -1,12 +1,19 @@
 import { ImageResponse } from "next/og";
-import { name, title, tagline } from "@/config/personal";
+import { name, getPersonal } from "@/config/personal";
+import { hasLocale, defaultLocale } from "@/i18n/config";
 import { siteMetadata } from "@/config/site";
 
-export const alt = `${name} — ${tagline}`;
+export const alt = name;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default async function Image() {
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const { title } = getPersonal(hasLocale(lang) ? lang : defaultLocale);
   const [firstName, ...rest] = name.split(" ");
 
   return new ImageResponse(

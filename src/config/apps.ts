@@ -1,3 +1,5 @@
+import type { Locale, Localized } from "@/i18n/config";
+
 export interface PublishedApp {
   slug: string;
   name: string;
@@ -10,66 +12,119 @@ export interface PublishedApp {
   screenshots: { src: string; alt: string }[];
 }
 
+interface AppEntry {
+  slug: string;
+  name: string;
+  packageId?: string;
+  techStack: string[];
+  copy: Localized<{ tagline: string; availability?: string }>;
+  screenshots: { src: string; alt: Localized<string> }[];
+}
+
 export const playStoreUrl = (packageId: string) =>
   `https://play.google.com/store/apps/details?id=${packageId}`;
 
-export const publishedApps: PublishedApp[] = [
+const shot = (slug: string, n: number, es: string, en: string) => ({
+  src: `/images/apps/${slug}/0${n}.webp`,
+  alt: { es, en },
+});
+
+const entries: AppEntry[] = [
   {
     slug: "billu",
     name: "Billu",
-    tagline:
-      "Controla tu dinero en pesos: cuentas, gastos, presupuestos, deudas y ahorro.",
     packageId: "co.finora.finora",
     techStack: ["Flutter", "Dart"],
+    copy: {
+      es: {
+        tagline:
+          "Controla tu dinero en pesos: cuentas, gastos, presupuestos, deudas y ahorro.",
+      },
+      en: {
+        tagline:
+          "Control your money in pesos: accounts, expenses, budgets, debts and savings.",
+      },
+    },
     screenshots: [
-      { src: "/images/apps/billu/01.webp", alt: "Billu: inicio con saldo disponible, ingresos y gastos del mes" },
-      { src: "/images/apps/billu/02.webp", alt: "Billu: lista de movimientos" },
-      { src: "/images/apps/billu/03.webp", alt: "Billu: cuentas" },
-      { src: "/images/apps/billu/04.webp", alt: "Billu: planificación de presupuestos" },
-      { src: "/images/apps/billu/05.webp", alt: "Billu: cierre del mes" },
+      shot("billu", 1, "Billu: inicio con saldo disponible, ingresos y gastos del mes", "Billu: home with available balance, monthly income and expenses"),
+      shot("billu", 2, "Billu: lista de movimientos", "Billu: transactions list"),
+      shot("billu", 3, "Billu: cuentas", "Billu: accounts"),
+      shot("billu", 4, "Billu: planificación de presupuestos", "Billu: budget planning"),
+      shot("billu", 5, "Billu: cierre del mes", "Billu: month closing"),
     ],
   },
   {
     slug: "huellario",
     name: "Huellario",
-    tagline:
-      "El diario de salud de tu mascota: carné, citas, tratamientos y gastos.",
     packageId: "com.petcare.pet_care",
     techStack: ["Flutter", "Dart", "Firebase"],
+    copy: {
+      es: {
+        tagline:
+          "El diario de salud de tu mascota: carné, citas, tratamientos y gastos.",
+      },
+      en: {
+        tagline:
+          "Your pet's health diary: vaccination card, appointments, treatments and expenses.",
+      },
+    },
     screenshots: [
-      { src: "/images/apps/huellario/01.webp", alt: "Huellario: cuidados del día" },
-      { src: "/images/apps/huellario/02.webp", alt: "Huellario: carné de vacunación" },
-      { src: "/images/apps/huellario/03.webp", alt: "Huellario: agenda de citas" },
-      { src: "/images/apps/huellario/04.webp", alt: "Huellario: tratamientos" },
-      { src: "/images/apps/huellario/05.webp", alt: "Huellario: comunidad" },
+      shot("huellario", 1, "Huellario: cuidados del día", "Huellario: today's care tasks"),
+      shot("huellario", 2, "Huellario: carné de vacunación", "Huellario: vaccination card"),
+      shot("huellario", 3, "Huellario: agenda de citas", "Huellario: appointment agenda"),
+      shot("huellario", 4, "Huellario: tratamientos", "Huellario: treatments"),
+      shot("huellario", 5, "Huellario: comunidad", "Huellario: community"),
     ],
   },
   {
     slug: "motol",
     name: "Motol",
-    tagline: "Mantenimiento, gastos y recordatorios de tu moto. Todo en tu teléfono.",
     packageId: "co.motol.motol",
     techStack: ["Flutter", "Dart"],
+    copy: {
+      es: {
+        tagline: "Mantenimiento, gastos y recordatorios de tu moto. Todo en tu teléfono.",
+      },
+      en: {
+        tagline: "Maintenance, expenses and reminders for your motorcycle. All on your phone.",
+      },
+    },
     screenshots: [
-      { src: "/images/apps/motol/01.webp", alt: "Motol: inicio con kilometraje y estado de mantenimiento" },
-      { src: "/images/apps/motol/02.webp", alt: "Motol: garaje" },
-      { src: "/images/apps/motol/03.webp", alt: "Motol: actividad" },
-      { src: "/images/apps/motol/04.webp", alt: "Motol: estadísticas" },
-      { src: "/images/apps/motol/05.webp", alt: "Motol: recorridos" },
+      shot("motol", 1, "Motol: inicio con kilometraje y estado de mantenimiento", "Motol: home with mileage and maintenance status"),
+      shot("motol", 2, "Motol: garaje", "Motol: garage"),
+      shot("motol", 3, "Motol: actividad", "Motol: activity"),
+      shot("motol", 4, "Motol: estadísticas", "Motol: statistics"),
+      shot("motol", 5, "Motol: recorridos", "Motol: rides"),
     ],
   },
   {
     slug: "ubikte",
     name: "Ubikte",
-    tagline:
-      "Buscador de rutas de transporte público por ciudad: eliges origen y destino y ves qué línea tomar, sobre el mapa.",
-    availability: "Repositorio privado",
     techStack: ["Go", "PostgreSQL", "React", "MapLibre"],
+    copy: {
+      es: {
+        tagline:
+          "Buscador de rutas de transporte público por ciudad: eliges origen y destino y ves qué línea tomar, sobre el mapa.",
+        availability: "Repositorio privado",
+      },
+      en: {
+        tagline:
+          "Public-transport route finder by city: pick an origin and a destination and see which line to take, on the map.",
+        availability: "Private repository",
+      },
+    },
     screenshots: [
-      { src: "/images/apps/ubikte/01.webp", alt: "Ubikte: selección de ciudad" },
-      { src: "/images/apps/ubikte/02.webp", alt: "Ubikte: viaje de Portal El Dorado a Portal Norte con la ruta sobre el mapa" },
-      { src: "/images/apps/ubikte/03.webp", alt: "Ubikte: detalle de una ruta con sus paradas" },
-      { src: "/images/apps/ubikte/04.webp", alt: "Ubikte: listado de rutas de una ciudad" },
+      shot("ubikte", 1, "Ubikte: selección de ciudad", "Ubikte: city selection"),
+      shot("ubikte", 2, "Ubikte: viaje de Portal El Dorado a Portal Norte con la ruta sobre el mapa", "Ubikte: trip from Portal El Dorado to Portal Norte with the route on the map"),
+      shot("ubikte", 3, "Ubikte: detalle de una ruta con sus paradas", "Ubikte: route detail with its stops"),
+      shot("ubikte", 4, "Ubikte: listado de rutas de una ciudad", "Ubikte: list of a city's routes"),
     ],
   },
 ];
+
+export const getApps = (locale: Locale): PublishedApp[] =>
+  entries.map(({ copy, screenshots, ...rest }) => ({
+    ...rest,
+    ...copy[locale],
+    screenshots: screenshots.map((s) => ({ src: s.src, alt: s.alt[locale] })),
+  }));

@@ -19,32 +19,25 @@ describe("site config", () => {
       expect(link.url).toMatch(/^https?:\/\//);
     });
   });
-
-  it("should export navigation links", async () => {
-    const site = await import("@/config/site");
-    expect(site.navLinks).toBeDefined();
-    expect(Array.isArray(site.navLinks)).toBe(true);
-    expect(site.navLinks.length).toBeGreaterThan(0);
-    site.navLinks.forEach((link: { label: string; href: string }) => {
-      expect(link.label).toBeTruthy();
-      expect(link.href).toMatch(/^\//);
-    });
-  });
 });
 
 describe("personal config", () => {
-  it("should export personal info with name, title, tagline, bio", async () => {
+  it("should export personal info with name, title, tagline, bio in every locale", async () => {
     const personal = await import("@/config/personal");
     expect(personal.name).toBeTruthy();
-    expect(personal.title).toBeTruthy();
-    expect(personal.tagline).toBeTruthy();
-    expect(personal.bio).toBeTruthy();
+    for (const locale of ["es", "en"] as const) {
+      const copy = personal.getPersonal(locale);
+      expect(copy.title).toBeTruthy();
+      expect(copy.tagline).toBeTruthy();
+      expect(copy.bio).toBeTruthy();
+    }
   });
 });
 
 describe("projects config", () => {
   it("should export an array of projects", async () => {
-    const { projects } = await import("@/config/projects");
+    const { getProjects } = await import("@/config/projects");
+    const projects = getProjects("es");
     expect(Array.isArray(projects)).toBe(true);
     expect(projects.length).toBeGreaterThanOrEqual(4);
     projects.forEach((p) => {
@@ -58,7 +51,8 @@ describe("projects config", () => {
   });
 
   it("should include projects from all tech categories", async () => {
-    const { projects } = await import("@/config/projects");
+    const { getProjects } = await import("@/config/projects");
+    const projects = getProjects("es");
     const allTech = projects.flatMap((p) => p.techStack);
     expect(allTech).toEqual(expect.arrayContaining(["Flutter"]));
     expect(allTech).toEqual(expect.arrayContaining(["Dart"]));
@@ -67,7 +61,8 @@ describe("projects config", () => {
   });
 
   it("should have at least one featured project", async () => {
-    const { projects } = await import("@/config/projects");
+    const { getProjects } = await import("@/config/projects");
+    const projects = getProjects("es");
     const featured = projects.filter((p) => p.featured);
     expect(featured.length).toBeGreaterThanOrEqual(1);
   });
@@ -75,15 +70,13 @@ describe("projects config", () => {
 
 describe("skills config", () => {
   it("should export skills grouped by category", async () => {
-    const { skillsByCategory } = await import("@/config/skills");
-    expect(skillsByCategory).toBeDefined();
-    const categories = Object.keys(skillsByCategory);
-    expect(categories.length).toBeGreaterThanOrEqual(3);
+    const { getSkillGroups } = await import("@/config/skills");
+    expect(getSkillGroups("es").length).toBeGreaterThanOrEqual(3);
   });
 
   it("should include Flutter and frontend categories", async () => {
-    const { skillsByCategory } = await import("@/config/skills");
-    const categories = Object.keys(skillsByCategory);
+    const { getSkillGroups } = await import("@/config/skills");
+    const categories = getSkillGroups("es").map((g) => g.label);
     expect(categories.some((c) => c.toLowerCase().includes("móvil") || c.toLowerCase().includes("mobile"))).toBe(
       true,
     );
@@ -93,7 +86,8 @@ describe("skills config", () => {
 
 describe("experience config", () => {
   it("should export an array of experiences sorted by recency", async () => {
-    const { experiences } = await import("@/config/experience");
+    const { getExperiences } = await import("@/config/experience");
+    const experiences = getExperiences("es");
     expect(Array.isArray(experiences)).toBe(true);
     expect(experiences.length).toBeGreaterThanOrEqual(1);
     experiences.forEach((e) => {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 
 // Mock next/font/google
 vi.mock("next/font/google", () => ({
@@ -9,75 +9,55 @@ vi.mock("next/font/google", () => ({
   }),
 }));
 
-// Mock next/link
-vi.mock("next/link", () => ({
-  default: ({
-    children,
-    href,
-    ...props
-  }: {
-    children: React.ReactNode;
-    href: string;
-  }) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
-}));
+import { generateMetadata, generateStaticParams } from "@/app/[lang]/layout";
+import { locales, localizedPath, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 
-import { render, act } from "@testing-library/react";
+const metadataFor = (lang: string) => generateMetadata({ params: Promise.resolve({ lang }) });
 
-beforeEach(() => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: false,
-    media: query,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
+describe.each(locales)("Layout metadata for SEO (%s)", (locale: Locale) => {
+  const { meta } = getDictionary(locale);
+
+  it("localizes title, description and OpenGraph", async () => {
+    const m = await metadataFor(locale);
+    expect(m.title).toMatchObject({ default: meta.title });
+    expect(m.description).toBe(meta.description);
+    expect(m.openGraph).toMatchObject({
+      title: meta.title,
+      description: meta.description,
+      url: localizedPath(locale),
+      locale: meta.ogLocale,
+      siteName: "Sebastian Marriaga",
+      type: "website",
+    });
+  });
+
+  it("uses a summary_large_image Twitter card with the localized title", async () => {
+    const m = await metadataFor(locale);
+    expect(m.twitter).toMatchObject({ card: "summary_large_image", title: meta.title });
+  });
+
+  it("is canonical to its own URL", async () => {
+    const m = await metadataFor(locale);
+    expect(m.alternates?.canonical).toBe(localizedPath(locale));
+  });
 });
 
-describe("Layout metadata for SEO", () => {
-  it("has metadata export with OG and Twitter fields", async () => {
-    // Import the metadata object from layout
-    // We need to check the metadata export directly
-    const layoutModule = await import("@/app/layout");
-
-    expect(layoutModule.metadata).toBeDefined();
-    expect(layoutModule.metadata.openGraph).toBeDefined();
-    expect(layoutModule.metadata.twitter).toBeDefined();
-    expect(layoutModule.metadata.other).toBeDefined();
+describe("Layout metadata alternates", () => {
+  it("declares hreflang alternates for every locale and x-default", async () => {
+    const m = await metadataFor("en");
+    expect(m.alternates?.languages).toEqual({
+      es: "/",
+      en: "/en",
+      "x-default": "/",
+    });
   });
 
-  it("openGraph has title, description, url, siteName, locale", async () => {
-    const layoutModule = await import("@/app/layout");
-    const og = layoutModule.metadata.openGraph;
-
-    expect(og.title).toBeDefined();
-    expect(og.description).toBeDefined();
-    expect(og.url).toBeDefined();
-    expect(og.siteName).toBeDefined();
-    expect(og.locale).toBeDefined();
-    expect(og.type).toBe("website");
+  it("returns no metadata for an unknown locale", async () => {
+    expect(await metadataFor("fr")).toEqual({});
   });
 
-  it("twitter card is summary_large_image", async () => {
-    const layoutModule = await import("@/app/layout");
-    expect(layoutModule.metadata.twitter.card).toBe("summary_large_image");
-  });
-
-  it("renders JSON-LD script tag in the DOM", async () => {
-    const RootLayout = (await import("@/app/layout")).default;
-    render(<RootLayout>Test</RootLayout>);
-
-    const scripts = document.querySelectorAll(
-      'script[type="application/ld+json"]',
-    );
-    expect(scripts.length).toBe(1);
-  });
-
-  it("has description metadata matching the site config", async () => {
-    const layoutModule = await import("@/app/layout");
-    expect(layoutModule.metadata.description).toBeTruthy();
-    expect(typeof layoutModule.metadata.description).toBe("string");
+  it("pre-renders every locale", () => {
+    expect(generateStaticParams()).toEqual(locales.map((lang) => ({ lang })));
   });
 });

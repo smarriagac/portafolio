@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { SplitHeading } from "@/components/motion";
 import { socialLinks } from "@/config/site";
 import { email as contactEmail } from "@/config/personal";
+import { slugOf, type Locale } from "@/i18n/config";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 
 interface FormErrors {
   name?: string;
@@ -23,37 +25,47 @@ type SubmitStatus =
   | { type: "success" }
   | { type: "error"; message: string };
 
-export type ContactSectionProps = HTMLAttributes<HTMLElement>;
+export type ContactSectionProps = HTMLAttributes<HTMLElement> & {
+  locale: Locale;
+};
 
-function validateField(field: "name" | "email" | "message", value: string): string | undefined {
+type Errors = Dictionary["contact"]["errors"];
+
+function validateField(
+  field: "name" | "email" | "message",
+  value: string,
+  t: Errors,
+): string | undefined {
   const trimmed = value.trim();
   switch (field) {
     case "name":
-      return trimmed.length === 0 ? "El nombre es requerido" : undefined;
+      return trimmed.length === 0 ? t.nameRequired : undefined;
     case "email":
-      if (trimmed.length === 0) return "El email es requerido";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return "Email inválido";
+      if (trimmed.length === 0) return t.emailRequired;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return t.emailInvalid;
       return undefined;
     case "message":
-      if (trimmed.length === 0) return "El mensaje es requerido";
-      if (trimmed.length < 10) return "El mensaje debe tener al menos 10 caracteres";
+      if (trimmed.length === 0) return t.messageRequired;
+      if (trimmed.length < 10) return t.messageShort;
       return undefined;
   }
 }
 
-function validateForm(name: string, email: string, message: string): FormErrors {
+function validateForm(name: string, email: string, message: string, t: Errors): FormErrors {
   const errors: FormErrors = {};
-  const nameErr = validateField("name", name);
+  const nameErr = validateField("name", name, t);
   if (nameErr) errors.name = nameErr;
-  const emailErr = validateField("email", email);
+  const emailErr = validateField("email", email, t);
   if (emailErr) errors.email = emailErr;
-  const msgErr = validateField("message", message);
+  const msgErr = validateField("message", message, t);
   if (msgErr) errors.message = msgErr;
   return errors;
 }
 
 export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
-  ({ className, ...props }, ref) => {
+  ({ className, locale, ...props }, ref) => {
+    const { contact: t } = getDictionary(locale);
+    const id = slugOf(locale, "contact");
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
@@ -62,13 +74,13 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
     const [rateLimited, setRateLimited] = useState(false);
 
     const handleBlur = (field: "name" | "email" | "message", value: string) => {
-      const error = validateField(field, value);
+      const error = validateField(field, value, t.errors);
       setErrors((prev) => ({ ...prev, [field]: error }));
     };
 
     const handleSubmit = async (e: FormEvent) => {
       e.preventDefault();
-      const formErrors = validateForm(name, email, message);
+      const formErrors = validateForm(name, email, message, t.errors);
       setErrors(formErrors);
       if (Object.keys(formErrors).length > 0) return;
       if (rateLimited) return;
@@ -88,17 +100,16 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
           setRateLimited(true);
           setTimeout(() => { setRateLimited(false); setStatus({ type: "idle" }); }, 60000);
         } else {
-          const data = await res.json();
           if (res.status === 429) {
             setRateLimited(true);
-            setStatus({ type: "error", message: "Esperá un momento antes de enviar otro mensaje" });
+            setStatus({ type: "error", message: t.errors.rateLimited });
             setTimeout(() => { setRateLimited(false); setStatus({ type: "idle" }); }, 60000);
           } else {
-            setStatus({ type: "error", message: data.error ?? "Hubo un error, intentá de nuevo" });
+            setStatus({ type: "error", message: t.errors.generic });
           }
         }
       } catch {
-        setStatus({ type: "error", message: "Hubo un error, intentá de nuevo" });
+        setStatus({ type: "error", message: t.errors.generic });
       }
     };
 
@@ -108,17 +119,17 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
     return (
       <section
         ref={ref}
-        id="contacto"
-        aria-labelledby="contacto-title"
+        id={id}
+        aria-labelledby={`${id}-title`}
         className={cn("pb-24 sm:pb-32", className)}
         {...props}
       >
         <div className="wrap">
           <SplitHeading
-            id="contacto-title"
+            id={`${id}-title`}
             className="text-[clamp(3.5rem,15vw,14rem)] leading-[0.9] font-extrabold tracking-tighter"
           >
-            Hablemos.
+            {t.title}
           </SplitHeading>
 
           <a
@@ -132,12 +143,12 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
             <form
               onSubmit={handleSubmit}
               noValidate
-              aria-label="Formulario de contacto"
+              aria-label={t.formLabel}
               className="space-y-8 md:col-span-7"
             >
               <div>
                 <label htmlFor="contact-name" className="t-label">
-                  Nombre
+                  {t.name}
                 </label>
                 <input
                   id="contact-name"
@@ -159,7 +170,7 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
 
               <div>
                 <label htmlFor="contact-email" className="t-label">
-                  Email
+                  {t.email}
                 </label>
                 <input
                   id="contact-email"
@@ -181,7 +192,7 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
 
               <div>
                 <label htmlFor="contact-message" className="t-label">
-                  Mensaje
+                  {t.message}
                 </label>
                 <textarea
                   id="contact-message"
@@ -206,12 +217,12 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
                   disabled={status.type === "loading" || rateLimited}
                   className="bg-ink px-8 py-4 text-base font-semibold text-paper transition-colors hover:bg-accent disabled:opacity-50"
                 >
-                  {status.type === "loading" ? "Enviando…" : "Enviar mensaje"}
+                  {status.type === "loading" ? t.sending : t.send}
                 </button>
 
                 <p role="status" aria-live="polite" className="text-sm font-semibold">
                   {status.type === "success" && (
-                    <span>Mensaje enviado. Te responderé pronto.</span>
+                    <span>{t.sent}</span>
                   )}
                   {status.type === "error" && (
                     <span className="text-error">{status.message}</span>
@@ -221,7 +232,7 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
             </form>
 
             <div className="md:col-span-4 md:col-start-9">
-              <h3 className="t-label">Redes</h3>
+              <h3 className="t-label">{t.socials}</h3>
               <ul className="mt-4 space-y-2 text-2xl font-semibold tracking-tight">
                 {socialLinks.map((link) => (
                   <li key={link.label}>

@@ -1,16 +1,19 @@
-import { experiences } from "@/config/experience";
+import { getExperiences } from "@/config/experience";
 import { Reveal, RuleDraw, SplitHeading } from "@/components/motion";
+import { slugOf, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 
-export function ExperienceSection() {
+export function ExperienceSection({ locale }: { locale: Locale }) {
+  const id = slugOf(locale, "experience");
   return (
-    <section id="experiencia" aria-labelledby="experiencia-title" className="pb-28 sm:pb-40">
+    <section id={id} aria-labelledby={`${id}-title`} className="pb-28 sm:pb-40">
       <div className="wrap">
-        <SplitHeading id="experiencia-title" className="mb-12 sm:mb-20">
-          Experiencia
+        <SplitHeading id={`${id}-title`} className="mb-12 sm:mb-20">
+          {getDictionary(locale).experience.title}
         </SplitHeading>
 
         <ol>
-          {experiences.map((e) => (
+          {getExperiences(locale).map((e) => (
             <Reveal as="li" key={`${e.company}-${e.role}-${e.period}`}>
               <RuleDraw />
               <article className="grid gap-6 py-10 md:grid-cols-12 md:gap-8 md:py-14">
