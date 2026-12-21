@@ -1,42 +1,30 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { describe, it, expect } from "vitest";
+import { render, screen } from "@testing-library/react";
 import { ProjectsSection } from "@/features/projects/ProjectsSection";
+import { projects } from "@/config/projects";
 
 describe("ProjectsSection", () => {
   it("renders the section heading", () => {
     render(<ProjectsSection />);
-    const heading = screen.getByRole("heading", { name: "Proyectos" });
-    expect(heading).toBeInTheDocument();
-    expect(heading.tagName).toBe("H2");
+    expect(screen.getByRole("heading", { name: "Proyectos" })).toBeInTheDocument();
   });
 
-  it("renders all project cards", () => {
+  it("renders every project with its title, description and stack", () => {
     render(<ProjectsSection />);
-    expect(screen.getByText("Noticias Colombia")).toBeInTheDocument();
-    expect(screen.getByText("Cartelera de Películas")).toBeInTheDocument();
-    expect(screen.getByText("Inventory App")).toBeInTheDocument();
-    expect(screen.getByText("MontDebt")).toBeInTheDocument();
-    expect(screen.getByText("GIFs App")).toBeInTheDocument();
-    expect(screen.getByText("Rick and Morty App")).toBeInTheDocument();
+    for (const p of projects) {
+      expect(screen.getByRole("heading", { name: p.title })).toBeInTheDocument();
+      expect(screen.getByText(p.description)).toBeInTheDocument();
+    }
+    expect(screen.getAllByText("Flutter · Dart").length).toBeGreaterThan(0);
   });
 
-  it("renders filter buttons with Todos active by default", () => {
+  it("links each project to its repository in a new tab", () => {
     render(<ProjectsSection />);
-    const todosBtn = screen.getByRole("button", { name: "Todos" });
-    expect(todosBtn).toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("shows all 6 project cards when Todos filter is active", () => {
-    render(<ProjectsSection />);
-    const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(6);
-  });
-
-  it("renders section with subtitle", () => {
-    render(<ProjectsSection />);
-    expect(
-      screen.getByText(/trabajos destacados/i),
-    ).toBeInTheDocument();
+    for (const p of projects) {
+      const link = screen.getByRole("link", { name: new RegExp(p.title) });
+      expect(link).toHaveAttribute("href", p.githubUrl);
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
+    }
   });
 });

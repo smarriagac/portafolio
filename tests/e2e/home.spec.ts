@@ -1,82 +1,67 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Home page", () => {
-  test("loads successfully and shows the hero section", async ({ page }) => {
+  test("shows the name, tagline and primary links", async ({ page }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    // Hero section should contain the name
-    await expect(page.locator("h1")).toContainText("Santiago M.");
-    // Should have CTA buttons
-    await expect(
-      page.getByRole("button", { name: /ver proyectos/i }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: /contactar/i }),
-    ).toBeVisible();
+    await expect(page.locator("h1")).toContainText("Sebastian");
+    await expect(page.locator("h1")).toContainText("Marriaga");
+    await expect(page.getByRole("link", { name: "Ver proyectos" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Contactar" })).toBeVisible();
   });
 
-  test("navigation buttons are visible and navigate correctly", async ({ page }) => {
+  test("section links in the header update the URL", async ({ page }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    // Nav buttons should be visible (desktop nav)
-    await expect(
-      page.getByRole("button", { name: "Inicio", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Proyectos", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Habilidades", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Experiencia", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Contacto", exact: true }),
-    ).toBeVisible();
-
-    // Clicking "Proyectos" should update the URL
-    await page.getByRole("button", { name: "Proyectos", exact: true }).click();
-    await expect(page).toHaveURL(/\/proyectos/);
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    for (const label of ["Proyectos", "Experiencia", "Habilidades", "Contacto"]) {
+      await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+    await nav.getByRole("link", { name: "Proyectos", exact: true }).click();
+    await expect(page).toHaveURL(/\/proyectos$/);
   });
 
-  test("all section headings are visible", async ({ page }) => {
+  test("every section heading exists and there is no testimonials section", async ({
+    page,
+  }) => {
     await page.goto("/");
-
-    // Each section should have its heading (use exact text to avoid matching
-    // project card titles like "Gestor de Proyectos Ágil" or "CRM Empresarial")
-    await expect(
-      page.getByRole("heading", { name: "Proyectos", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Habilidades", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Experiencia", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Testimonios", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Contacto", exact: true }),
-    ).toBeVisible();
+    for (const name of ["Sobre mí", "Proyectos", "Experiencia", "Habilidades", "Hablemos."]) {
+      await expect(page.getByRole("heading", { name, exact: true })).toBeAttached();
+    }
+    await expect(page.getByRole("heading", { name: /testimonios/i })).toHaveCount(0);
   });
 
-  test("sections render with content", async ({ page }) => {
+  test("the name always spans the viewport without overflowing it", async ({ page }) => {
     await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(2500);
 
-    // Projects section should have project cards
-    const projectsSection = page.locator("section").filter({
-      has: page.getByRole("heading", { name: /proyectos/i }),
-    });
-    await expect(projectsSection).toBeVisible();
+    for (const y of [0, 200, 450, 800]) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), y);
+      await page.waitForTimeout(400);
+      const { right, left, width } = await page.evaluate(() => {
+        const lines = [...document.querySelectorAll<HTMLElement>(".hero-line")];
+        return {
+          right: Math.max(...lines.map((l) => l.getBoundingClientRect().right)),
+          left: Math.min(...lines.map((l) => l.getBoundingClientRect().left)),
+          width: window.innerWidth,
+        };
+      });
+      expect(right, `right edge at scroll ${y}`).toBeLessThanOrEqual(width);
+      expect(left, `left edge at scroll ${y}`).toBeGreaterThanOrEqual(0);
+    }
+  });
 
-    // Skills section should have category headings
-    const skillsSection = page.locator("section").filter({
-      has: page.getByRole("heading", { name: /habilidades/i }),
-    });
-    await expect(skillsSection).toBeVisible();
+  test("reduced motion: no pinning and all content is visible", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.waitForTimeout(1500);
+    await expect(page.locator(".pin-spacer")).toHaveCount(0);
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("main h2, main h3")].filter(
+        (el) => Number(getComputedStyle(el).opacity) < 1,
+      ).length,
+    );
+    expect(hidden).toBe(0);
+    await context.close();
   });
 });

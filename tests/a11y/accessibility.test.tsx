@@ -2,15 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Mock next/font/google
 vi.mock("next/font/google", () => ({
-  Syne: () => ({
-    className: "mock-syne",
-    variable: "--font-heading",
-    style: { fontFamily: "Syne, system-ui, sans-serif" },
-  }),
-  DM_Sans: () => ({
-    className: "mock-dm-sans",
-    variable: "--font-sans",
-    style: { fontFamily: '"DM Sans", system-ui, sans-serif' },
+  Archivo: () => ({
+    className: "mock-archivo",
+    variable: "--font-archivo",
+    style: { fontFamily: "Archivo, system-ui, sans-serif" },
   }),
 }));
 
@@ -28,23 +23,6 @@ vi.mock("next/link", () => ({
       {children}
     </a>
   ),
-}));
-
-// Mock motion for animation components
-vi.mock("motion/react", () => ({
-  motion: {
-    div: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-    section: ({ children, ...props }: any) => (
-      <section {...props}>{children}</section>
-    ),
-    article: ({ children, ...props }: any) => (
-      <article {...props}>{children}</article>
-    ),
-    p: ({ children, ...props }: any) => <p {...props}>{children}</p>,
-    span: ({ children, ...props }: any) => <span {...props}>{children}</span>,
-  },
-  AnimatePresence: ({ children }: any) => <>{children}</>,
-  useReducedMotion: () => false,
 }));
 
 import { render } from "@testing-library/react";
@@ -88,7 +66,7 @@ describe("Accessibility — home page", () => {
             nodes: v.nodes.map((n) => ({
               target: n.target,
               html: n.html.slice(0, 200),
-              attributes: n.all.flatMap((c: any) => c.data || []).slice(0, 5),
+              attributes: n.all.flatMap((c: { data?: unknown }) => c.data || []).slice(0, 5),
             })),
           })),
           null,
