@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { name } from "@/config/personal";
 import { cn } from "@/lib/utils";
@@ -23,8 +23,15 @@ function slugFromPath(pathname: string) {
   return parts[0] ?? "";
 }
 
+const setPageScrollLocked = (locked: boolean) => {
+  document.body.style.overflow = locked ? "hidden" : "";
+};
+
 export function Header({ locale }: { locale: Locale }) {
   const [active, setActive] = useState("");
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
   const dict = getDictionary(locale);
   const links = navKeys.map((key) => {
     const slug = slugOf(locale, key);
@@ -81,31 +88,139 @@ export function Header({ locale }: { locale: Locale }) {
     activeKey ? `/${slugOf(other, activeKey)}` : "/",
   );
 
+  // Mobile menu: lock page scroll, close on Escape or when the viewport grows
+  // past the breakpoint, and hand focus back to the button that opened it.
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia("(min-width: 40rem)");
+    const onWide = () => wide.matches && setOpen(false);
+    setPageScrollLocked(true);
+    dialog.current?.querySelector<HTMLElement>("button")?.focus();
+    wide.addEventListener("change", onWide);
+    const button = menuButton.current;
+    return () => {
+      setPageScrollLocked(false);
+      wide.removeEventListener("change", onWide);
+      button?.focus();
+    };
+  }, [open]);
+
+  const onDialogKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") return setOpen(false);
+    if (e.key !== "Tab") return;
+    const items = dialog.current?.querySelectorAll<HTMLElement>("a[href], button");
+    if (!items?.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  const goFromMenu = (e: React.MouseEvent, slug: string, href: string) => {
+    // Unlock the page before scrolling: a locked body would swallow the jump.
+    setPageScrollLocked(false);
+    setOpen(false);
+    go(e, slug, href);
+  };
+
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-rule bg-paper/90 backdrop-blur-sm">
-      <div className="wrap flex h-[var(--header-h)] flex-wrap content-center items-center justify-between gap-x-4 gap-y-2 sm:flex-nowrap sm:gap-6">
-        <Link
-          href={localizedPath(locale)}
-          onClick={(e) => go(e, "", localizedPath(locale))}
-          aria-label={name}
-          className="text-sm font-bold tracking-tight"
+    <>
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-rule bg-paper/90 backdrop-blur-sm">
+        <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-4 sm:gap-6">
+          <Link
+            href={localizedPath(locale)}
+            onClick={(e) => go(e, "", localizedPath(locale))}
+            aria-label={name}
+            className="text-sm font-bold tracking-tight"
+          >
+            <span aria-hidden="true" className="sm:hidden">
+              SM
+            </span>
+            <span className="hidden sm:inline">{name}</span>
+          </Link>
+          <nav aria-label={dict.nav.label} className="hidden sm:block">
+            <ul className="flex items-center justify-end gap-8 text-sm font-medium">
+              {links.map((l) => {
+                const current = active === l.slug;
+                return (
+                  <li key={l.key}>
+                    <a
+                      href={l.href}
+                      onClick={(e) => go(e, l.slug, l.href)}
+                      aria-current={current ? "true" : undefined}
+                      className={cn("link", current ? "text-accent" : "text-ink")}
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          {/* A plain anchor: switching locale swaps the whole document, so it must be a full navigation. */}
+          <a
+            href={switchHref}
+            hrefLang={other}
+            lang={other}
+            aria-label={dict.nav.switchLabel}
+            className="link hidden shrink-0 text-sm font-bold text-ink sm:block"
+          >
+            {dict.nav.switchText}
+          </a>
+          <button
+            ref={menuButton}
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen(true)}
+            className="link -my-3 py-3 text-sm font-bold text-ink sm:hidden"
+          >
+            {dict.nav.menu}
+          </button>
+        </div>
+      </header>
+
+      {/* Outside the header: its backdrop-filter would become the containing block of a fixed child. */}
+      {open && (
+        <div
+          id="mobile-menu"
+          ref={dialog}
+          role="dialog"
+          aria-modal="true"
+          aria-label={dict.nav.menu}
+          onKeyDown={onDialogKeyDown}
+          className="fixed inset-0 z-50 flex flex-col bg-paper sm:hidden"
         >
-          <span aria-hidden="true" className="sm:hidden">
-            SM
-          </span>
-          <span className="hidden sm:inline">{name}</span>
-        </Link>
-        <nav aria-label={dict.nav.label} className="order-last w-full sm:order-none sm:w-auto">
-          <ul className="flex items-center justify-between gap-3 text-xs font-medium sm:justify-end sm:gap-8 sm:text-sm">
+          <div className="wrap flex h-[var(--header-h)] shrink-0 items-center justify-between border-b border-rule">
+            <span aria-hidden="true" className="text-sm font-bold tracking-tight">
+              SM
+            </span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="link -my-3 py-3 text-sm font-bold text-ink"
+            >
+              {dict.nav.close}
+            </button>
+          </div>
+          <ul className="wrap flex flex-1 flex-col justify-center gap-2">
             {links.map((l) => {
               const current = active === l.slug;
               return (
                 <li key={l.key}>
                   <a
                     href={l.href}
-                    onClick={(e) => go(e, l.slug, l.href)}
+                    onClick={(e) => goFromMenu(e, l.slug, l.href)}
                     aria-current={current ? "true" : undefined}
-                    className={cn("link", current ? "text-accent" : "text-ink")}
+                    className={cn(
+                      "block py-2 text-[clamp(2.25rem,11vw,3.5rem)] font-bold leading-none tracking-tight",
+                      current ? "text-accent" : "text-ink",
+                    )}
                   >
                     {l.label}
                   </a>
@@ -113,18 +228,19 @@ export function Header({ locale }: { locale: Locale }) {
               );
             })}
           </ul>
-        </nav>
-        {/* A plain anchor: switching locale swaps the whole document, so it must be a full navigation. */}
-        <a
-          href={switchHref}
-          hrefLang={other}
-          lang={other}
-          aria-label={dict.nav.switchLabel}
-          className="link shrink-0 text-xs font-bold sm:text-sm"
-        >
-          {dict.nav.switchText}
-        </a>
-      </div>
-    </header>
+          <div className="wrap shrink-0 border-t border-rule py-6">
+            <a
+              href={switchHref}
+              hrefLang={other}
+              lang={other}
+              aria-label={dict.nav.switchLabel}
+              className="link inline-block py-2 text-lg font-bold text-ink"
+            >
+              {dict.nav.switchText}
+            </a>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
