@@ -36,6 +36,7 @@ export function Header({ locale }: { locale: Locale }) {
   const menuButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
+  const entrance = useRef<gsap.core.Timeline | null>(null);
   const dict = getDictionary(locale);
   const links = navKeys.map((key) => {
     const slug = slugOf(locale, key);
@@ -105,22 +106,22 @@ export function Header({ locale }: { locale: Locale }) {
     const button = menuButton.current;
 
     // Entrance: the panel fades in while the links rise one after another.
+    // Closing plays this same timeline backwards.
     const ctx = gsap.context(() => {
       if (!el || !motionOk()) return;
-      gsap.from(el, { autoAlpha: 0, y: -16, duration: 0.3, ease: "power2.out" });
-      gsap.from(el.querySelectorAll("li a"), {
-        yPercent: 60,
-        autoAlpha: 0,
-        duration: 0.7,
-        stagger: 0.06,
-        delay: 0.05,
-        ease: "expo.out",
-      });
+      entrance.current = gsap
+        .timeline()
+        .from(el, { autoAlpha: 0, y: -16, duration: 0.3, ease: "power2.out" }, 0)
+        .from(
+          el.querySelectorAll("li a"),
+          { yPercent: 60, autoAlpha: 0, duration: 0.7, stagger: 0.06, ease: "expo.out" },
+          0.05,
+        );
     }, el ?? undefined);
 
     return () => {
       ctx.revert();
-      if (el) gsap.killTweensOf(el);
+      entrance.current = null;
       closing.current = false;
       setPageScrollLocked(false);
       wide.removeEventListener("change", onWide);
@@ -128,19 +129,15 @@ export function Header({ locale }: { locale: Locale }) {
     };
   }, [open]);
 
-  // Fades the panel out before unmounting it; without motion it closes at once.
+  // Plays the entrance backwards before unmounting; without motion it closes at once.
   const closeMenu = () => {
-    const el = dialog.current;
+    const tl = entrance.current;
     if (closing.current) return;
-    if (!el || !motionOk()) return setOpen(false);
+    if (!tl) return setOpen(false);
     closing.current = true;
-    gsap.to(el, {
-      autoAlpha: 0,
-      y: -16,
-      duration: 0.25,
-      ease: "power2.in",
-      onComplete: () => setOpen(false),
-    });
+    tl.timeScale(1.6)
+      .eventCallback("onReverseComplete", () => setOpen(false))
+      .reverse();
   };
 
   const onDialogKeyDown = (e: React.KeyboardEvent) => {
