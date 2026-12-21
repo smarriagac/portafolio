@@ -27,26 +27,43 @@ export function HeroSection({ locale }: { locale: Locale }) {
       if (!h1) return;
       const lines = Array.from(h1.querySelectorAll<HTMLElement>(".hero-line"));
 
-      /** Font size (px) at which the widest line spans the container at `stretch`. */
-      const fit = (stretch: number) => {
+      /**
+       * Measures the name at `stretch`: the font size (px) at which the widest line
+       * spans the container, and each line's size (em) that brings it to that width.
+       */
+      const measure = (stretch: number) => {
         const prevSize = h1.style.fontSize;
         const prevStretch = h1.style.fontStretch;
         // The entrance tween pins a stretch on each line; measure without it.
         const lineStretch = lines.map((l) => l.style.fontStretch);
-        lines.forEach((l) => (l.style.fontStretch = ""));
+        const lineSize = lines.map((l) => l.style.fontSize);
+        lines.forEach((l) => {
+          l.style.fontStretch = "";
+          l.style.fontSize = "";
+        });
         h1.style.fontSize = "100px";
         h1.style.fontStretch = `${stretch}%`;
-        const widest = Math.max(...lines.map((l) => l.getBoundingClientRect().width));
+        const widths = lines.map((l) => l.getBoundingClientRect().width);
+        const widest = Math.max(...widths);
+        const size = (h1.getBoundingClientRect().width / widest) * 100;
         h1.style.fontSize = prevSize;
         h1.style.fontStretch = prevStretch;
-        lines.forEach((l, i) => (l.style.fontStretch = lineStretch[i]));
-        return (h1.getBoundingClientRect().width / widest) * 100;
+        lines.forEach((l, i) => {
+          l.style.fontStretch = lineStretch[i];
+          l.style.fontSize = lineSize[i];
+        });
+        return { size, scales: widths.map((w) => widest / w) };
       };
+
+      const setScales = (scales: number[]) =>
+        lines.forEach((l, i) => (l.style.fontSize = `${scales[i]}em`));
 
       const applyBase = () => {
         if (window.scrollY < 8) {
+          const { size, scales } = measure(WIDE);
           h1.style.fontStretch = `${WIDE}%`;
-          h1.style.fontSize = `${fit(WIDE)}px`;
+          h1.style.fontSize = `${size}px`;
+          setScales(scales);
         }
       };
 
@@ -85,18 +102,20 @@ export function HeroSection({ locale }: { locale: Locale }) {
           // Width is not linear in (size x stretch), so the fitting size is sampled
           // along the stretch range and interpolated instead of tweened blindly.
           const STEPS = 12;
-          let sizes: number[] = [];
+          let samples: ReturnType<typeof measure>[] = [];
           const sample = () => {
-            sizes = Array.from({ length: STEPS + 1 }, (_, i) =>
-              fit(WIDE + ((NARROW - WIDE) * i) / STEPS),
+            samples = Array.from({ length: STEPS + 1 }, (_, i) =>
+              measure(WIDE + ((NARROW - WIDE) * i) / STEPS),
             );
           };
           const render = (p: number) => {
             const t = p * STEPS;
             const i = Math.min(Math.floor(t), STEPS - 1);
-            const size = sizes[i] + (sizes[i + 1] - sizes[i]) * (t - i);
+            const f = t - i;
+            const [a, b] = [samples[i], samples[i + 1]];
             h1.style.fontStretch = `${WIDE + (NARROW - WIDE) * p}%`;
-            h1.style.fontSize = `${size}px`;
+            h1.style.fontSize = `${a.size + (b.size - a.size) * f}px`;
+            setScales(a.scales.map((v, n) => v + (b.scales[n] - v) * f));
           };
 
           const progress = { p: 0 };
