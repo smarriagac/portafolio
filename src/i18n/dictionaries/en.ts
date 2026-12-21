@@ -16,6 +16,8 @@ export const en: Dictionary = {
     experience: "Experience",
     skills: "Skills",
     contact: "Contact",
+    menu: "Menu",
+    close: "Close",
     switchText: "ES",
     switchLabel: "Switch to Spanish",
   },

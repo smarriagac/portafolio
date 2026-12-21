@@ -14,6 +14,8 @@ export const es = {
     experience: "Experiencia",
     skills: "Habilidades",
     contact: "Contacto",
+    menu: "Menú",
+    close: "Cerrar",
     switchText: "EN",
     switchLabel: "Cambiar a inglés",
   },
