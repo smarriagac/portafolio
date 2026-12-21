@@ -83,16 +83,20 @@ export function Header({ locale }: { locale: Locale }) {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-rule bg-paper/90 backdrop-blur-sm">
-      <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-4 sm:gap-6">
+      <div className="wrap flex h-[var(--header-h)] flex-wrap content-center items-center justify-between gap-x-4 gap-y-2 sm:flex-nowrap sm:gap-6">
         <Link
           href={localizedPath(locale)}
           onClick={(e) => go(e, "", localizedPath(locale))}
-          className="hidden text-sm font-bold tracking-tight sm:block"
+          aria-label={name}
+          className="text-sm font-bold tracking-tight"
         >
-          {name}
+          <span aria-hidden="true" className="sm:hidden">
+            SM
+          </span>
+          <span className="hidden sm:inline">{name}</span>
         </Link>
-        <nav aria-label={dict.nav.label} className="w-full sm:w-auto">
-          <ul className="flex items-center justify-between gap-5 text-[0.8125rem] font-medium sm:justify-end sm:gap-8 sm:text-sm">
+        <nav aria-label={dict.nav.label} className="order-last w-full sm:order-none sm:w-auto">
+          <ul className="flex items-center justify-between gap-3 text-xs font-medium sm:justify-end sm:gap-8 sm:text-sm">
             {links.map((l) => {
               const current = active === l.slug;
               return (
@@ -116,7 +120,7 @@ export function Header({ locale }: { locale: Locale }) {
           hrefLang={other}
           lang={other}
           aria-label={dict.nav.switchLabel}
-          className="link shrink-0 text-[0.8125rem] font-bold sm:text-sm"
+          className="link shrink-0 text-xs font-bold sm:text-sm"
         >
           {dict.nav.switchText}
         </a>
