@@ -2,15 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Mock next/font/google
 vi.mock("next/font/google", () => ({
-  Syne: () => ({
-    className: "mock-syne",
-    variable: "--font-heading",
-    style: { fontFamily: "Syne, system-ui, sans-serif" },
-  }),
-  DM_Sans: () => ({
-    className: "mock-dm-sans",
-    variable: "--font-sans",
-    style: { fontFamily: '"DM Sans", system-ui, sans-serif' },
+  Archivo: () => ({
+    className: "mock-archivo",
+    variable: "--font-archivo",
+    style: { fontFamily: "Archivo, system-ui, sans-serif" },
   }),
 }));
 

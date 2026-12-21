@@ -1,73 +1,48 @@
-"use client";
-
-import { useState, type HTMLAttributes, forwardRef } from "react";
-import { cn } from "@/lib/utils";
-import { Section } from "@/components/ui/Section";
-import { FadeInView } from "@/components/animations/FadeInView";
-import { ProjectFilter } from "@/features/projects/ProjectFilter";
-import { ProjectCard } from "@/features/projects/ProjectCard";
+import { ArrowUpRight } from "lucide-react";
 import { projects } from "@/config/projects";
+import { Reveal, RuleDraw, SplitHeading } from "@/components/motion";
 
-/* ── Helpers ────────────────────────────────────────────── */
+export function ProjectsSection() {
+  return (
+    <section id="proyectos" aria-labelledby="proyectos-title" className="pb-28 sm:pb-40">
+      <div className="wrap">
+        <SplitHeading id="proyectos-title" className="mb-12 sm:mb-20">
+          Proyectos
+        </SplitHeading>
 
-const FILTER_CATEGORIES = ["Todos", "Flutter", "Angular"];
-
-function getFilteredProjects(category: string) {
-  if (category === "Todos") return projects;
-  return projects.filter((p) => p.techStack.includes(category));
-}
-
-/* ── Props ──────────────────────────────────────────────── */
-
-export interface ProjectsSectionProps extends HTMLAttributes<HTMLElement> {}
-
-/* ── Component ──────────────────────────────────────────── */
-
-export const ProjectsSection = forwardRef<HTMLElement, ProjectsSectionProps>(
-  ({ className, ...props }, ref) => {
-    const [activeFilter, setActiveFilter] = useState("Todos");
-    const filtered = getFilteredProjects(activeFilter);
-
-    return (
-      <Section
-        ref={ref}
-        id="proyectos"
-        title="Proyectos"
-        subtitle="Trabajos destacados"
-        number="01"
-        className={cn(className)}
-        {...props}
-      >
-        <FadeInView>
-          {/* Filter */}
-          <div className="mb-10">
-            <ProjectFilter
-              categories={FILTER_CATEGORIES}
-              active={activeFilter}
-              onFilterChange={setActiveFilter}
-            />
-          </div>
-
-          {/* Grid */}
-          {filtered.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((project, i) => (
-                <ProjectCard
-                  key={project.slug}
-                  project={project}
-                  index={i}
+        <ul>
+          {projects.map((p) => (
+            <Reveal as="li" key={p.slug}>
+              <RuleDraw />
+              <a
+                href={p.githubUrl ?? p.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${p.title} — ver código en GitHub`}
+                className="row relative grid gap-4 px-0 py-8 sm:grid-cols-12 sm:-mx-4 sm:gap-6 sm:px-4 sm:py-10"
+              >
+                <span className="row-fill" aria-hidden="true" />
+                <div className="sm:col-span-8">
+                  <h3 className="text-[clamp(1.75rem,4.4vw,4rem)] font-bold leading-none tracking-tight">
+                    {p.title}
+                  </h3>
+                  <p className="mt-4 max-w-[52ch] text-base opacity-70">
+                    {p.description}
+                  </p>
+                </div>
+                <p className="text-sm font-semibold sm:col-span-3 sm:pt-2">
+                  {p.techStack.join(" · ")}
+                </p>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="hidden size-7 justify-self-end sm:col-span-1 sm:block"
                 />
-              ))}
-            </div>
-          ) : (
-            <p className="py-16 text-center text-sm text-text-secondary/60">
-              No hay proyectos que coincidan con ese filtro.
-            </p>
-          )}
-        </FadeInView>
-      </Section>
-    );
-  },
-);
-
-ProjectsSection.displayName = "ProjectsSection";
+              </a>
+            </Reveal>
+          ))}
+        </ul>
+        <RuleDraw />
+      </div>
+    </section>
+  );
+}

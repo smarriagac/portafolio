@@ -11,7 +11,7 @@ describe("ContactSection", () => {
   it("renders the section heading", () => {
     render(<ContactSection />);
     expect(
-      screen.getByRole("heading", { name: "Contacto" }),
+      screen.getByRole("heading", { name: "Hablemos." }),
     ).toBeInTheDocument();
   });
 
@@ -29,10 +29,17 @@ describe("ContactSection", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders social links sidebar", () => {
+  it("renders social links", () => {
     render(<ContactSection />);
-    expect(screen.getByText(/GitHub/i)).toBeInTheDocument();
-    expect(screen.getByText(/LinkedIn/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "GitHub" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "LinkedIn" })).toBeInTheDocument();
+  });
+
+  it("renders a mailto link with the contact email", () => {
+    render(<ContactSection />);
+    expect(
+      screen.getByRole("link", { name: "smarriagac@gmail.com" }),
+    ).toHaveAttribute("href", "mailto:smarriagac@gmail.com");
   });
 
   it("shows validation errors when submitting empty form", async () => {

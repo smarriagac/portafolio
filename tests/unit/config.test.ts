@@ -106,10 +106,3 @@ describe("experience config", () => {
   });
 });
 
-describe("testimonials config", () => {
-  it("should export an empty array of testimonials", async () => {
-    const { testimonials } = await import("@/config/testimonials");
-    expect(Array.isArray(testimonials)).toBe(true);
-    expect(testimonials).toHaveLength(0);
-  });
-});

@@ -2,15 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Mock next/font/google to avoid build-time dependency
 vi.mock("next/font/google", () => ({
-  Syne: () => ({
-    className: "mock-syne",
-    variable: "--font-heading",
-    style: { fontFamily: "Syne, system-ui, sans-serif" },
-  }),
-  DM_Sans: () => ({
-    className: "mock-dm-sans",
-    variable: "--font-sans",
-    style: { fontFamily: '"DM Sans", system-ui, sans-serif' },
+  Archivo: () => ({
+    className: "mock-archivo",
+    variable: "--font-archivo",
+    style: { fontFamily: "Archivo, system-ui, sans-serif" },
   }),
 }));
 
@@ -20,18 +15,8 @@ vi.mock("next/link", () => ({
     <a href={href} {...props}>{children}</a>,
 }));
 
-import { render, screen, act, waitFor } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import RootLayout from "@/app/layout";
-
-// Mock matchMedia for ThemeProvider
-beforeEach(() => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: false,
-    media: query,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-});
 
 describe("Root layout", () => {
   it("renders children wrapped in layout structure", () => {
@@ -43,21 +28,27 @@ describe("Root layout", () => {
 
   it("renders Header with navigation links", () => {
     render(<RootLayout>Test</RootLayout>);
-    expect(screen.getByText(/Sebastian Marriaga/i)).toBeInTheDocument();
-    expect(screen.getByText("Proyectos")).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Principal" });
+    expect(within(nav).getByText("Proyectos")).toBeInTheDocument();
   });
 
-  it("renders Footer with back-to-top button", () => {
+  it("renders Footer with social links", () => {
     render(<RootLayout>Test</RootLayout>);
-    const backBtn = screen.getByRole("button", { name: /volver arriba/i });
-    expect(backBtn).toBeInTheDocument();
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByRole("link", { name: "GitHub" })).toBeInTheDocument();
   });
 
-  it("sets data-theme attribute via ThemeProvider", async () => {
+  it("provides a skip link to the main content", () => {
     render(<RootLayout>Test</RootLayout>);
-    // ThemeProvider sets data-theme on mount via useEffect
-    await waitFor(() => {
-      expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    });
+    expect(screen.getByRole("link", { name: /saltar al contenido/i })).toHaveAttribute(
+      "href",
+      "#contenido",
+    );
+    expect(screen.getByRole("main")).toHaveAttribute("id", "contenido");
+  });
+
+  it("is a light-only page with no theme attribute", () => {
+    render(<RootLayout>Test</RootLayout>);
+    expect(document.documentElement.getAttribute("data-theme")).toBeNull();
   });
 });

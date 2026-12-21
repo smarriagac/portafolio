@@ -3,32 +3,30 @@ import { render, screen } from "@testing-library/react";
 import Home from "@/app/page";
 
 describe("Home page", () => {
-  it("renders hero section heading (split name)", () => {
+  it("renders the name as the single level 1 heading", () => {
     render(<Home />);
-    const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading).toHaveTextContent(/Sebastian/);
-    expect(heading).toHaveTextContent(/Marriaga/);
+    const h1s = screen.getAllByRole("heading", { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]).toHaveTextContent(/Sebastian/);
+    expect(h1s[0]).toHaveTextContent(/Marriaga/);
   });
 
-  it("renders headings for all feature sections", () => {
+  it("renders a heading for every section, in page order", () => {
     render(<Home />);
-    expect(
-      screen.getByRole("heading", { name: "Proyectos" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Habilidades" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Experiencia" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Contacto" }),
-    ).toBeInTheDocument();
+    const names = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((h) => h.textContent);
+    expect(names).toEqual([
+      "Sobre mí",
+      "Proyectos",
+      "Experiencia",
+      "Habilidades",
+      "Hablemos.",
+    ]);
   });
 
-  it("renders CTA buttons in hero", () => {
+  it("does not render a testimonials section", () => {
     render(<Home />);
-    expect(screen.getByText("Ver proyectos")).toBeInTheDocument();
-    expect(screen.getByText("Contactar")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /testimonios/i })).not.toBeInTheDocument();
   });
 });

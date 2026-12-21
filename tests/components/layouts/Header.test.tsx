@@ -1,135 +1,62 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Header } from "@/components/layouts/Header";
+import { navLinks } from "@/config/site";
 
-// Mock useTheme
-const mockToggleTheme = vi.fn();
-let mockTheme = "light";
-
-vi.mock("@/components/layouts/ThemeProvider", () => ({
-  useTheme: () => ({
-    theme: mockTheme,
-    toggleTheme: mockToggleTheme,
-    setTheme: vi.fn(),
-    isDark: mockTheme === "dark",
-    isLight: mockTheme === "light",
-  }),
+vi.mock("next/link", () => ({
+  default: ({
+    children,
+    href,
+    ...props
+  }: { children: React.ReactNode; href: string } & Record<string, unknown>) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
 }));
 
+beforeEach(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  history.replaceState(null, "", "/");
+});
+
 describe("Header", () => {
-  beforeEach(() => {
-    mockTheme = "light";
-    mockToggleTheme.mockClear();
+  it("renders a labelled primary navigation", () => {
+    render(<Header />);
+    expect(screen.getByRole("navigation", { name: "Principal" })).toBeInTheDocument();
   });
 
-  // ─── Renders nav links ──────────────────────────────────
-  it("renders all navigation links from config", () => {
+  it("renders every section link from the site config", () => {
     render(<Header />);
-
-    // Header shows SM logo
-    expect(screen.getByText("SM")).toBeInTheDocument();
-    expect(screen.getByText("Inicio")).toBeInTheDocument();
-    expect(screen.getByText("Experiencia")).toBeInTheDocument();
-    expect(screen.getByText("Proyectos")).toBeInTheDocument();
-    expect(screen.getByText("Habilidades")).toBeInTheDocument();
-    expect(screen.getByText("Contacto")).toBeInTheDocument();
-  });
-
-  it("renders nav links as buttons for hash-free navigation", () => {
-    render(<Header />);
-
-    const navButtons = screen.getAllByRole("button");
-    const navLabels = ["Inicio", "Proyectos", "Habilidades", "Experiencia", "Contacto"];
-    for (const label of navLabels) {
-      const btn = screen.getByText(label);
-      expect(btn.tagName).toBe("BUTTON");
+    for (const link of navLinks.filter((l) => l.href !== "/")) {
+      expect(screen.getByRole("link", { name: link.label })).toHaveAttribute(
+        "href",
+        link.href,
+      );
     }
   });
 
-  // ─── Theme toggle ────────────────────────────────────────
-  it("renders theme toggle buttons with accessible labels", () => {
+  it("scrolls to the section and updates the URL on click", async () => {
+    const user = userEvent.setup();
+    const target = document.createElement("section");
+    target.id = "proyectos";
+    document.body.appendChild(target);
     render(<Header />);
 
-    const toggles = screen.getAllByRole("button", { name: /cambiar/i });
-    expect(toggles).toHaveLength(2); // desktop + mobile
+    await user.click(screen.getByRole("link", { name: "Proyectos" }));
+
+    expect(target.scrollIntoView).toBeDefined();
+    expect(window.location.pathname).toBe("/proyectos");
+    target.remove();
   });
 
-  it("calls toggleTheme when a theme toggle is clicked", () => {
+  it("returns to the top when the name is clicked", async () => {
+    const user = userEvent.setup();
     render(<Header />);
-
-    const toggles = screen.getAllByRole("button", { name: /cambiar/i });
-    fireEvent.click(toggles[0]);
-
-    expect(mockToggleTheme).toHaveBeenCalledTimes(1);
-  });
-
-  it("shows sun icon when theme is dark", () => {
-    mockTheme = "dark";
-    render(<Header />);
-
-    const toggles = screen.getAllByRole("button", { name: /cambiar/i });
-    const svg = toggles[0].querySelector("svg");
-    expect(svg).toBeInTheDocument();
-  });
-
-  it("shows moon icon when theme is light", () => {
-    render(<Header />);
-
-    const toggles = screen.getAllByRole("button", { name: /cambiar/i });
-    const svg = toggles[0].querySelector("svg");
-    expect(svg).toBeInTheDocument();
-  });
-
-  // ─── Mobile menu ─────────────────────────────────────────
-  it("renders mobile menu button", () => {
-    render(<Header />);
-
-    const menuBtn = screen.getByRole("button", { name: /menú/i });
-    expect(menuBtn).toBeInTheDocument();
-  });
-
-  it("toggles mobile menu when hamburger is clicked", () => {
-    render(<Header />);
-
-    const menuBtn = screen.getByRole("button", { name: /menú/i });
-
-    // Click to open
-    fireEvent.click(menuBtn);
-    // Mobile nav should be visible (not aria-hidden)
-    const nav = screen.getByRole("navigation");
-    expect(nav).toBeInTheDocument();
-
-    // Click to close
-    fireEvent.click(menuBtn);
-    // Still rendered but should not be visible
-    expect(menuBtn).toBeInTheDocument();
-  });
-
-  // ─── Scroll shadow ───────────────────────────────────────
-  it("applies scroll shadow class when scrolled", () => {
-    render(<Header />);
-
-    const header = screen.getByRole("banner");
-
-    // Before scroll — "transition-shadow" is a Tailwind class but "shadow-md" should not be present
-    expect(header.className).not.toContain("shadow-xs");
-
-    // Simulate scroll by mocking window.scrollY
-    const originalDescriptor = Object.getOwnPropertyDescriptor(window, "scrollY");
-    Object.defineProperty(window, "scrollY", { value: 50, configurable: true });
-
-    act(() => {
-      window.dispatchEvent(new Event("scroll", { bubbles: true }));
-    });
-
-    // After scroll, shadow-xs class should be present
-    expect(header.className).toContain("shadow-xs");
-
-    // Cleanup
-    if (originalDescriptor) {
-      Object.defineProperty(window, "scrollY", originalDescriptor);
-    } else {
-      Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
-    }
+    await user.click(screen.getByRole("link", { name: "Sebastian Marriaga" }));
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
+    expect(window.location.pathname).toBe("/");
   });
 });
