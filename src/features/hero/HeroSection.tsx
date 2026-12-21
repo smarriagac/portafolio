@@ -126,8 +126,8 @@ export function HeroSection({ locale }: { locale: Locale }) {
             scrollTrigger: {
               trigger: root.current,
               start: "top top",
-              end: "+=90%",
-              scrub: 0.7,
+              end: "+=50%",
+              scrub: true,
               pin: stage.current,
               anticipatePin: 1,
               refreshPriority: 1,
