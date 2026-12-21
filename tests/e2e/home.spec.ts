@@ -23,7 +23,7 @@ test.describe("Home page", () => {
     page,
   }) => {
     await page.goto("/");
-    for (const name of ["Sobre mí", "Proyectos", "Experiencia", "Habilidades", "Hablemos."]) {
+    for (const name of ["Sobre mí", "Apps publicadas", "Proyectos", "Experiencia", "Habilidades", "Hablemos."]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeAttached();
     }
     await expect(page.getByRole("heading", { name: /testimonios/i })).toHaveCount(0);
