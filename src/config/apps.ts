@@ -2,7 +2,10 @@ export interface PublishedApp {
   slug: string;
   name: string;
   tagline: string;
-  packageId: string;
+  /** Google Play package id; absent for projects that are not store apps. */
+  packageId?: string;
+  /** Shown instead of a link when the project has no public URL. */
+  availability?: string;
   techStack: string[];
   screenshots: { src: string; alt: string }[];
 }
@@ -53,6 +56,20 @@ export const publishedApps: PublishedApp[] = [
       { src: "/images/apps/motol/03.webp", alt: "Motol: actividad" },
       { src: "/images/apps/motol/04.webp", alt: "Motol: estadísticas" },
       { src: "/images/apps/motol/05.webp", alt: "Motol: recorridos" },
+    ],
+  },
+  {
+    slug: "ubikte",
+    name: "Ubikte",
+    tagline:
+      "Buscador de rutas de transporte público por ciudad: eliges origen y destino y ves qué línea tomar, sobre el mapa.",
+    availability: "Repositorio privado",
+    techStack: ["Go", "PostgreSQL", "React", "MapLibre"],
+    screenshots: [
+      { src: "/images/apps/ubikte/01.webp", alt: "Ubikte: selección de ciudad" },
+      { src: "/images/apps/ubikte/02.webp", alt: "Ubikte: viaje de Portal El Dorado a Portal Norte con la ruta sobre el mapa" },
+      { src: "/images/apps/ubikte/03.webp", alt: "Ubikte: detalle de una ruta con sus paradas" },
+      { src: "/images/apps/ubikte/04.webp", alt: "Ubikte: listado de rutas de una ciudad" },
     ],
   },
 ];

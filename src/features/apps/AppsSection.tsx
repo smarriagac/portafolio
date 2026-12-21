@@ -8,10 +8,10 @@ export function AppsSection() {
     <section id="apps" aria-labelledby="apps-title" className="pb-28 sm:pb-40">
       <div className="wrap">
         <SplitHeading id="apps-title" className="mb-4">
-          Apps publicadas
+          Apps y plataformas
         </SplitHeading>
         <p className="t-body mb-12 sm:mb-20">
-          Tres apps Flutter que construí y mantengo en Google Play.
+          Tres apps Flutter publicadas en Google Play y una plataforma web de transporte público.
         </p>
 
         <ul>
@@ -28,16 +28,20 @@ export function AppsSection() {
                   <p className="mt-5 text-sm font-semibold">
                     {app.techStack.join(" · ")}
                   </p>
-                  <a
-                    href={playStoreUrl(app.packageId)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${app.name} — ver en Google Play`}
-                    className="link mt-8 inline-flex items-center gap-2 font-semibold"
-                  >
-                    Ver en Google Play
-                    <ArrowUpRight aria-hidden="true" className="size-5" />
-                  </a>
+                  {app.packageId ? (
+                    <a
+                      href={playStoreUrl(app.packageId)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${app.name} — ver en Google Play`}
+                      className="link mt-8 inline-flex items-center gap-2 font-semibold"
+                    >
+                      Ver en Google Play
+                      <ArrowUpRight aria-hidden="true" className="size-5" />
+                    </a>
+                  ) : (
+                    <p className="t-label mt-8">{app.availability}</p>
+                  )}
                 </div>
 
                 <div

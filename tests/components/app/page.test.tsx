@@ -18,7 +18,7 @@ describe("Home page", () => {
       .map((h) => h.textContent);
     expect(names).toEqual([
       "Sobre mí",
-      "Apps publicadas",
+      "Apps y plataformas",
       "Proyectos",
       "Experiencia",
       "Habilidades",
