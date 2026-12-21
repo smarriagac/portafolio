@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Script from "next/script";
-import { Syne, DM_Sans } from "next/font/google";
-import { ThemeProvider } from "@/components/layouts/ThemeProvider";
+import { Archivo } from "next/font/google";
 import { Header } from "@/components/layouts/Header";
 import { Footer } from "@/components/layouts/Footer";
 import { siteMetadata, socialLinks } from "@/config/site";
@@ -10,31 +8,12 @@ import "./globals.css";
 
 /* ── Fonts ──────────────────────────────────────────────── */
 
-const syne = Syne({
-  variable: "--font-heading",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
-
-const dmSans = DM_Sans({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-/* ── Flash prevention script ────────────────────────────── */
-
-const flashScript = `
-try {
-  var theme = localStorage.getItem('sm-theme');
-  if (!theme) {
-    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  document.documentElement.setAttribute('data-theme', theme);
-} catch (e) {
-  document.documentElement.setAttribute('data-theme', 'light');
-}
-`;
 
 /* ── JSON-LD Structured Data ───────────────────────────── */
 
@@ -82,24 +61,23 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="es-CO"
-      className={`${syne.variable} ${dmSans.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
+    <html lang="es-CO" className={`${archivo.variable} h-full`}>
       <body className="flex min-h-full flex-col font-sans">
-        <Script id="theme-flash" strategy="beforeInteractive">
-          {flashScript}
-        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <ThemeProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </ThemeProvider>
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+        >
+          Saltar al contenido
+        </a>
+        <Header />
+        <main id="contenido" className="flex-1">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

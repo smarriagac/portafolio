@@ -10,8 +10,8 @@ export const siteMetadata = {
 export const navLinks = [
   { label: "Inicio", href: "/" },
   { label: "Proyectos", href: "/proyectos" },
-  { label: "Habilidades", href: "/habilidades" },
   { label: "Experiencia", href: "/experiencia" },
+  { label: "Habilidades", href: "/habilidades" },
   { label: "Contacto", href: "/contacto" },
 ] as const;
 

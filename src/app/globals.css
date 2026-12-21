@@ -1,248 +1,193 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════
-   DESIGN TOKENS — sm-portfolio (3D Modern & Cyber Luxe)
-   Obsidian dark · Neon Cyan · Emerald · Vibrant Coral
+   DESIGN TOKENS — sm-portfolio (Swiss typographic)
+   Cool paper · ink · one ultramarine accent · Archivo variable
    ═══════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── Core palette (Dark Cyber Theme) ─────────────────── */
-  --color-primary:        oklch(0.72 0.22 220);  /* Neon Cyan */
-  --color-primary-hover:  oklch(0.78 0.22 210);
-  --color-primary-glass:  oklch(0.72 0.22 220 / 0.15);
+  --color-paper: oklch(0.975 0.004 250);
+  --color-paper-deep: oklch(0.94 0.006 250);
+  --color-ink: oklch(0.17 0.012 260);
+  --color-ink-soft: oklch(0.42 0.012 260);
+  --color-rule: oklch(0.17 0.012 260 / 0.16);
+  --color-accent: oklch(0.48 0.26 265);
+  --color-error: oklch(0.5 0.2 27);
 
-  --color-accent:         oklch(0.75 0.24 150);  /* Emerald Glow */
-  --color-accent-glass:   oklch(0.75 0.24 150 / 0.12);
-
-  --color-gold:           oklch(0.80 0.18 70);   /* Warm Cyber Gold */
-  --color-gold-glass:     oklch(0.80 0.18 70 / 0.12);
-
-  --color-pink:           oklch(0.68 0.24 350);
-
-  /* ── Surfaces ─────────────────────────────────────────── */
-  --color-surface:        oklch(0.13 0.025 260);
-  --color-surface-alt:    oklch(0.18 0.03 260);
-  --color-surface-warm:   oklch(0.15 0.03 270);
-
-  /* ── Text ─────────────────────────────────────────────── */
-  --color-text:           oklch(0.98 0.005 260);
-  --color-text-secondary: oklch(0.78 0.02 260);
-
-  /* ── Borders & misc ───────────────────────────────────── */
-  --color-muted:          oklch(0.45 0.02 260);
-  --color-border:         oklch(1 0 0 / 0.12);
-  --color-background:     oklch(0.09 0.025 260);
-  --color-foreground:     oklch(0.98 0.005 260);
-
-  /* ── Glows ────────────────────────────────────────────── */
-  --color-glow-primary:   oklch(0.72 0.22 220 / 0.12);
-  --color-glow-accent:    oklch(0.75 0.24 150 / 0.10);
-  --color-glow-gold:      oklch(0.80 0.18 70 / 0.10);
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  --header-h: 3.5rem;
 }
-
-[data-theme="light"] {
-  --color-primary:        oklch(0.42 0.22 230);  /* Deep Vivid Cyan/Blue */
-  --color-primary-hover:  oklch(0.35 0.22 230);
-  --color-primary-glass:  oklch(0.42 0.22 230 / 0.12);
-
-  --color-accent:         oklch(0.38 0.20 160);  /* Deep Emerald Green */
-  --color-accent-glass:   oklch(0.38 0.20 160 / 0.10);
-
-  --color-gold:           oklch(0.50 0.18 70);
-  --color-gold-glass:     oklch(0.50 0.18 70 / 0.10);
-
-  --color-pink:           oklch(0.48 0.24 350);
-
-  --color-surface:        oklch(0.99 0.005 260);
-  --color-surface-alt:    oklch(0.94 0.01 260);
-  --color-surface-warm:   oklch(0.96 0.01 70);
-
-  --color-text:           oklch(0.10 0.03 260);  /* Dark obsidian text */
-  --color-text-secondary: oklch(0.32 0.02 260);  /* High contrast grey text */
-
-  --color-muted:          oklch(0.72 0.01 260);
-  --color-border:         oklch(0 0 0 / 0.12);
-  --color-background:     oklch(0.98 0.003 260);
-  --color-foreground:     oklch(0.10 0.03 260);
-
-  --color-glow-primary:   oklch(0.42 0.22 230 / 0.08);
-  --color-glow-accent:    oklch(0.38 0.20 160 / 0.08);
-  --color-glow-gold:      oklch(0.50 0.18 70 / 0.08);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   Tailwind theme extension (non-color tokens)
-   ═══════════════════════════════════════════════════════════ */
 
 @theme inline {
-  --font-heading: "Syne", system-ui, sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 2rem;
+  --color-paper: var(--color-paper);
+  --color-paper-deep: var(--color-paper-deep);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-rule: var(--color-rule);
+  --color-accent: var(--color-accent);
+  --color-error: var(--color-error);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   var-based utility overrides (cascade-safe for Tailwind v4)
-   ═══════════════════════════════════════════════════════════ */
+/* ── Base ─────────────────────────────────────────────────── */
 
-/* ── Backgrounds ────────────────────────────────────────── */
-.bg-surface             { background-color: var(--color-surface); }
-.bg-surface\/80         { background-color: color-mix(in oklab, var(--color-surface) 80%, transparent); }
-.bg-surface\/95         { background-color: color-mix(in oklab, var(--color-surface) 95%, transparent); }
-.bg-surface-alt         { background-color: var(--color-surface-alt); }
-.bg-surface-warm        { background-color: var(--color-surface-warm); }
-.bg-primary             { background-color: var(--color-primary); }
-.bg-primary\/10         { background-color: color-mix(in oklab, var(--color-primary) 10%, transparent); }
-.bg-primary-hover       { background-color: var(--color-primary-hover); }
-.bg-accent\/10          { background-color: color-mix(in oklab, var(--color-accent) 10%, transparent); }
-.bg-gold\/10            { background-color: color-mix(in oklab, var(--color-gold) 10%, transparent); }
-.bg-glow-primary        { background-color: var(--color-glow-primary); }
-.bg-glow-accent         { background-color: var(--color-glow-accent); }
-.bg-border              { background-color: var(--color-border); }
-.bg-border\/50          { background-color: color-mix(in oklab, var(--color-border) 50%, transparent); }
-.bg-text-secondary      { background-color: var(--color-text-secondary); }
-.bg-background          { background-color: var(--color-background); }
-
-/* ── Text ───────────────────────────────────────────────── */
-.text-text              { color: var(--color-text); }
-.text-text-secondary    { color: var(--color-text-secondary); }
-.text-primary           { color: var(--color-primary); }
-.text-primary-hover     { color: var(--color-primary-hover); }
-.text-accent            { color: var(--color-accent); }
-.text-gold              { color: var(--color-gold); }
-.text-background        { color: var(--color-background); }
-.text-foreground        { color: var(--color-foreground); }
-
-/* ── Borders ────────────────────────────────────────────── */
-.border-border          { border-color: var(--color-border); }
-.border-primary         { border-color: var(--color-primary); }
-
-/* ── Hover ──────────────────────────────────────────────── */
-.hover\:bg-surface-alt:hover    { background-color: var(--color-surface-alt); }
-.hover\:bg-surface:hover        { background-color: var(--color-surface); }
-.hover\:bg-border:hover         { background-color: var(--color-border); }
-.hover\:bg-primary-hover:hover  { background-color: var(--color-primary-hover); }
-.hover\:text-text:hover         { color: var(--color-text); }
-.hover\:text-primary:hover      { color: var(--color-primary); }
-
-/* ── Focus ──────────────────────────────────────────────── */
-.focus\:border-primary:focus  { border-color: var(--color-primary); }
-.focus\:ring-primary:focus    { --tw-ring-color: var(--color-primary); }
-
-/* ═══════════════════════════════════════════════════════════
-   Glassmorphic 3D & Cyber Effects
-   ═══════════════════════════════════════════════════════════ */
-
-.glass-panel {
-  background: rgba(15, 22, 36, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.glass-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.glass-card:hover {
-  border-color: rgba(0, 240, 255, 0.3);
-  box-shadow: 0 15px 40px rgba(0, 240, 255, 0.15), 0 0 20px rgba(0, 240, 255, 0.1);
-}
-
-.text-gradient-cyan {
-  background: linear-gradient(135deg, #ffffff 0%, #00f0ff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-emerald {
-  background: linear-gradient(135deg, #00f0ff 0%, #00ff9d 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-gold {
-  background: linear-gradient(135deg, #ff9f43 0%, #ffdd59 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* 3D Perspective Utilities */
-.perspective-1000 {
-  perspective: 1000px;
-}
-
-.preserve-3d {
-  transform-style: preserve-3d;
-}
-
-.backface-hidden {
-  backface-visibility: hidden;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   Base styles
-   ═══════════════════════════════════════════════════════════ */
-
-body {
-  background-color: var(--color-background);
-  color: var(--color-text);
-  font-family: var(--font-sans), system-ui, sans-serif;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
-
-/* ── Cyber grid overlay ─────────────────────────────────── */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.15;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.35'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 200px 200px;
-}
-
-/* ── Selection ──────────────────────────────────────────── */
-::selection {
-  background-color: rgba(0, 240, 255, 0.25);
-  color: #00f0ff;
-}
-
-/* ── Focus ring ─────────────────────────────────────────── */
-:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* ── Smooth scroll ──────────────────────────────────────── */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  body::before { opacity: 0.05; }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
-/* ── Typography helpers ─────────────────────────────────── */
-.font-heading {
-  font-family: var(--font-heading), system-ui, sans-serif;
+::selection {
+  background: var(--color-accent);
+  color: var(--color-paper);
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+input,
+textarea {
+  caret-color: var(--color-accent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink) var(--color-paper);
+}
+
+@layer components {
+/* ── Layout helpers ───────────────────────────────────────── */
+
+.wrap {
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.rule {
+  height: 1px;
+  background: var(--color-rule);
+  transform-origin: left center;
+}
+
+/* ── Type scale ───────────────────────────────────────────── */
+
+.t-display {
+  font-weight: 800;
+  font-stretch: 100%;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.t-title {
+  font-size: clamp(2rem, 6.2vw, 5.5rem);
+  font-weight: 700;
+  font-stretch: 100%;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.t-lead {
+  font-size: clamp(1.5rem, 3.6vw, 3.25rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: pretty;
+}
+
+.t-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.t-body {
+  max-width: 62ch;
+  color: var(--color-ink-soft);
+}
+
+/* ── Text link: underline that redraws on hover ───────────── */
+
+.link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.2s;
+  padding-bottom: 2px;
+}
+
+.link:hover {
+  color: var(--color-accent);
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+}
+
+/* ── Project row: ink fill rises from the bottom on hover ─── */
+
+.row-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+}
+
+.row:hover .row-fill,
+.row:focus-visible .row-fill {
+  transform: scaleY(1);
+}
+
+.row > *:not(.row-fill) {
+  position: relative;
+  z-index: 1;
+  transition: color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.row:hover > *:not(.row-fill),
+.row:focus-visible > *:not(.row-fill) {
+  color: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-fill,
+  .link {
+    transition: none;
+  }
+}
+
+/* ── Split-text masks must not clip descenders/diacritics ─── */
+
+.split-line {
+  padding-bottom: 0.08em;
+}
+}

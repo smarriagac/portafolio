@@ -7,11 +7,9 @@ import {
   forwardRef,
 } from "react";
 import { cn } from "@/lib/utils";
-import { Section } from "@/components/ui/Section";
-import { FadeInView } from "@/components/animations/FadeInView";
+import { SplitHeading } from "@/components/motion";
 import { socialLinks } from "@/config/site";
-import { Card3DTilt } from "@/components/3d/Card3DTilt";
-import { Mail, Send, CheckCircle, AlertCircle } from "lucide-react";
+import { email as contactEmail } from "@/config/personal";
 
 interface FormErrors {
   name?: string;
@@ -25,7 +23,7 @@ type SubmitStatus =
   | { type: "success" }
   | { type: "error"; message: string };
 
-export interface ContactSectionProps extends HTMLAttributes<HTMLElement> {}
+export type ContactSectionProps = HTMLAttributes<HTMLElement>;
 
 function validateField(field: "name" | "email" | "message", value: string): string | undefined {
   const trimmed = value.trim();
@@ -104,159 +102,144 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(
       }
     };
 
+    const field =
+      "w-full border-0 border-b border-ink/40 bg-transparent px-0 py-3 text-lg text-ink outline-none transition-colors placeholder:text-ink-soft/60 hover:border-ink focus:border-accent focus:ring-0";
+
     return (
-      <Section
+      <section
         ref={ref}
         id="contacto"
-        title="Contacto"
-        subtitle="Trabajemos juntos"
-        number="04"
-        className={cn("relative z-10", className)}
+        aria-labelledby="contacto-title"
+        className={cn("pb-24 sm:pb-32", className)}
         {...props}
       >
-        <FadeInView>
-          <div className="grid gap-10 md:grid-cols-5">
-            {/* Contact Form Card */}
-            <div className="md:col-span-3">
-              <Card3DTilt maxTilt={5} scale={1.01} glare={true}>
-                <form
-                  onSubmit={handleSubmit}
-                  className="rounded-2xl border border-border bg-surface-alt/90 p-8 backdrop-blur-xl space-y-6 shadow-md"
-                  noValidate
-                  aria-label="Formulario de contacto"
+        <div className="wrap">
+          <SplitHeading
+            id="contacto-title"
+            className="text-[clamp(3.5rem,15vw,14rem)] leading-[0.9] font-extrabold tracking-tighter"
+          >
+            Hablemos.
+          </SplitHeading>
+
+          <a
+            href={`mailto:${contactEmail}`}
+            className="link mt-8 inline-block text-[clamp(1.25rem,3.4vw,3rem)] font-semibold tracking-tight"
+          >
+            {contactEmail}
+          </a>
+
+          <div className="mt-16 grid gap-16 border-t border-rule pt-12 md:grid-cols-12 md:gap-8">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              aria-label="Formulario de contacto"
+              className="space-y-8 md:col-span-7"
+            >
+              <div>
+                <label htmlFor="contact-name" className="t-label">
+                  Nombre
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onBlur={() => handleBlur("name", name)}
+                  className={field}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? "contact-name-error" : undefined}
+                />
+                {errors.name && (
+                  <p id="contact-name-error" className="mt-2 text-sm font-semibold text-error">
+                    {errors.name}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="contact-email" className="t-label">
+                  Email
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onBlur={() => handleBlur("email", email)}
+                  className={field}
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "contact-email-error" : undefined}
+                />
+                {errors.email && (
+                  <p id="contact-email-error" className="mt-2 text-sm font-semibold text-error">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="contact-message" className="t-label">
+                  Mensaje
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  onBlur={() => handleBlur("message", message)}
+                  className={cn(field, "resize-y")}
+                  aria-invalid={!!errors.message}
+                  aria-describedby={errors.message ? "contact-message-error" : undefined}
+                />
+                {errors.message && (
+                  <p id="contact-message-error" className="mt-2 text-sm font-semibold text-error">
+                    {errors.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6">
+                <button
+                  type="submit"
+                  disabled={status.type === "loading" || rateLimited}
+                  className="bg-ink px-8 py-4 text-base font-semibold text-paper transition-colors hover:bg-accent disabled:opacity-50"
                 >
-                  <div className="flex items-center gap-3 mb-2">
-                    <Mail className="h-5 w-5 text-primary" />
-                    <h3 className="font-heading text-lg font-bold text-text">Enviame un mensaje</h3>
-                  </div>
+                  {status.type === "loading" ? "Enviando…" : "Enviar mensaje"}
+                </button>
 
-                  <div>
-                    <label htmlFor="contact-name" className="mb-2 block text-xs font-mono uppercase tracking-wider font-bold text-text-secondary">
-                      Nombre
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      onBlur={() => handleBlur("name", name)}
-                      className={cn(
-                        "w-full rounded-xl border bg-surface px-5 py-3.5 text-sm text-text outline-none transition-all font-medium",
-                        "placeholder:text-text-secondary/50",
-                        "focus:border-primary focus:ring-2 focus:ring-primary/20",
-                        errors.name ? "border-red-500/60" : "border-border hover:border-text-secondary/30"
-                      )}
-                      placeholder="Tu nombre completo"
-                      aria-invalid={!!errors.name}
-                    />
-                    {errors.name && <p className="mt-1.5 text-xs font-semibold text-red-500">{errors.name}</p>}
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-email" className="mb-2 block text-xs font-mono uppercase tracking-wider font-bold text-text-secondary">
-                      Email
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      onBlur={() => handleBlur("email", email)}
-                      className={cn(
-                        "w-full rounded-xl border bg-surface px-5 py-3.5 text-sm text-text outline-none transition-all font-medium",
-                        "placeholder:text-text-secondary/50",
-                        "focus:border-primary focus:ring-2 focus:ring-primary/20",
-                        errors.email ? "border-red-500/60" : "border-border hover:border-text-secondary/30"
-                      )}
-                      placeholder="tu@email.com"
-                      aria-invalid={!!errors.email}
-                    />
-                    {errors.email && <p className="mt-1.5 text-xs font-semibold text-red-500">{errors.email}</p>}
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-message" className="mb-2 block text-xs font-mono uppercase tracking-wider font-bold text-text-secondary">
-                      Mensaje
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      rows={5}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      onBlur={() => handleBlur("message", message)}
-                      className={cn(
-                        "w-full resize-y rounded-xl border bg-surface px-5 py-3.5 text-sm text-text outline-none transition-all font-medium",
-                        "placeholder:text-text-secondary/50",
-                        "focus:border-primary focus:ring-2 focus:ring-primary/20",
-                        errors.message ? "border-red-500/60" : "border-border hover:border-text-secondary/30"
-                      )}
-                      placeholder="Contame detalles sobre tu proyecto o idea..."
-                      aria-invalid={!!errors.message}
-                    />
-                    {errors.message && <p className="mt-1.5 text-xs font-semibold text-red-500">{errors.message}</p>}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={status.type === "loading" || rateLimited}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover py-4 text-sm font-bold text-white transition-all duration-300 shadow-md disabled:opacity-50"
-                  >
-                    <Send className="h-4 w-4" />
-                    {status.type === "loading" ? "Enviando mensaje..." : "Enviar Mensaje Directo"}
-                  </button>
-
+                <p role="status" aria-live="polite" className="text-sm font-semibold">
                   {status.type === "success" && (
-                    <div className="flex items-center gap-2 text-sm font-bold text-accent">
-                      <CheckCircle className="h-4 w-4" />
-                      ¡Mensaje enviado con éxito! Te responderé muy pronto.
-                    </div>
+                    <span>Mensaje enviado. Te responderé pronto.</span>
                   )}
                   {status.type === "error" && (
-                    <div className="flex items-center gap-2 text-sm font-bold text-red-500">
-                      <AlertCircle className="h-4 w-4" />
-                      {status.message}
-                    </div>
+                    <span className="text-error">{status.message}</span>
                   )}
-                </form>
-              </Card3DTilt>
+                </p>
+              </div>
+            </form>
+
+            <div className="md:col-span-4 md:col-start-9">
+              <h3 className="t-label">Redes</h3>
+              <ul className="mt-4 space-y-2 text-2xl font-semibold tracking-tight">
+                {socialLinks.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-
-            {/* Sidebar / Social Networks */}
-            <aside className="md:col-span-2 flex flex-col justify-between space-y-6">
-              <Card3DTilt maxTilt={5} scale={1.01} glare={true} className="h-full">
-                <div className="h-full rounded-2xl border border-border bg-surface-alt/90 p-8 backdrop-blur-xl flex flex-col justify-between shadow-md">
-                  <div>
-                    <h3 className="mb-6 text-xs font-mono uppercase tracking-widest font-bold text-primary">
-                      Redes & Conexión
-                    </h3>
-                    <ul className="space-y-4">
-                      {socialLinks.map((link) => (
-                        <li key={link.label}>
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex items-center justify-between rounded-xl border border-border bg-surface p-4 text-sm font-bold text-text transition-all hover:border-primary/50 hover:bg-primary/10"
-                          >
-                            <span>{link.label}</span>
-                            <span className="text-primary transition-transform group-hover:translate-x-1">→</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-8 rounded-xl border border-accent/30 bg-accent/10 p-5">
-                    <p className="text-xs leading-relaxed font-semibold text-accent">
-                      💡 <strong>¿Buscás desarrollo ágil en Flutter?</strong> Estoy disponible para proyectos de alto impacto, automatización e innovación tecnológica.
-                    </p>
-                  </div>
-                </div>
-              </Card3DTilt>
-            </aside>
           </div>
-        </FadeInView>
-      </Section>
+        </div>
+      </section>
     );
   }
 );
