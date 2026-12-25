@@ -59,8 +59,8 @@ export function AppsSection({ locale }: { locale: Locale }) {
                       key={s.src}
                       src={s.src}
                       alt={s.alt}
-                      width={540}
-                      height={960}
+                      width={s.width}
+                      height={s.height}
                       sizes="(min-width: 1024px) 18rem, 70vw"
                       loading={i === 0 && n < 2 ? "eager" : "lazy"}
                       className="h-auto w-[70vw] max-w-72 shrink-0 snap-start border border-rule sm:w-72"

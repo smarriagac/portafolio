@@ -26,6 +26,15 @@ describe.each(locales)("AppsSection (%s)", (locale) => {
     }
   });
 
+  it("lists Nimbo with its Play Store package id", () => {
+    render(<AppsSection locale={locale} />);
+    const link = screen.getByRole("link", { name: fmt(t.viewOnPlayAria, { name: "Nimbo" }) });
+    expect(link).toHaveAttribute(
+      "href",
+      "https://play.google.com/store/apps/details?id=app.nimbo",
+    );
+  });
+
   it("does not link projects that have no public URL", () => {
     render(<AppsSection locale={locale} />);
     const ubikte = apps.find((a) => a.slug === "ubikte")!;

@@ -28,7 +28,7 @@ export const es = {
   apps: {
     title: "Apps y plataformas",
     intro:
-      "Tres apps Flutter publicadas en Google Play y una plataforma web de transporte público.",
+      "Cuatro apps Flutter publicadas en Google Play y una plataforma web de transporte público.",
     viewOnPlay: "Ver en Google Play",
     viewOnPlayAria: "{name} — ver en Google Play",
     screenshotsLabel: "Capturas de {name}",

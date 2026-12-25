@@ -9,7 +9,7 @@ export interface PublishedApp {
   /** Shown instead of a link when the project has no public URL. */
   availability?: string;
   techStack: string[];
-  screenshots: { src: string; alt: string }[];
+  screenshots: { src: string; alt: string; width: number; height: number }[];
 }
 
 interface AppEntry {
@@ -18,15 +18,18 @@ interface AppEntry {
   packageId?: string;
   techStack: string[];
   copy: Localized<{ tagline: string; availability?: string }>;
-  screenshots: { src: string; alt: Localized<string> }[];
+  screenshots: { src: string; alt: Localized<string>; width: number; height: number }[];
 }
 
 export const playStoreUrl = (packageId: string) =>
   `https://play.google.com/store/apps/details?id=${packageId}`;
 
-const shot = (slug: string, n: number, es: string, en: string) => ({
+/** Screenshots are 540 px wide; the height depends on the device that took them. */
+const shot = (slug: string, n: number, es: string, en: string, height = 960) => ({
   src: `/images/apps/${slug}/0${n}.webp`,
   alt: { es, en },
+  width: 540,
+  height,
 });
 
 const entries: AppEntry[] = [
@@ -98,6 +101,26 @@ const entries: AppEntry[] = [
     ],
   },
   {
+    slug: "nimbo",
+    name: "Nimbo",
+    packageId: "app.nimbo",
+    techStack: ["Flutter", "Dart", "Firebase"],
+    copy: {
+      es: {
+        tagline: "Tu lista de anime: marca episodios y retoma donde ibas.",
+      },
+      en: {
+        tagline: "Your anime list: mark episodes and pick up where you left off.",
+      },
+    },
+    screenshots: [
+      shot("nimbo", 1, "Nimbo: pantalla de bienvenida con inicio de sesión", "Nimbo: welcome screen with sign-in", 1170),
+      shot("nimbo", 2, "Nimbo: inicio con el anime destacado y el top del ranking", "Nimbo: home with the featured anime and the top of the ranking", 1170),
+      shot("nimbo", 3, "Nimbo: búsqueda de anime con filtros por género", "Nimbo: anime search with genre filters", 1170),
+      shot("nimbo", 4, "Nimbo: mi lista con el progreso de episodios", "Nimbo: my list with episode progress", 1170),
+    ],
+  },
+  {
     slug: "ubikte",
     name: "Ubikte",
     techStack: ["Go", "PostgreSQL", "React", "MapLibre"],
@@ -126,5 +149,5 @@ export const getApps = (locale: Locale): PublishedApp[] =>
   entries.map(({ copy, screenshots, ...rest }) => ({
     ...rest,
     ...copy[locale],
-    screenshots: screenshots.map((s) => ({ src: s.src, alt: s.alt[locale] })),
+    screenshots: screenshots.map((s) => ({ ...s, alt: s.alt[locale] })),
   }));
