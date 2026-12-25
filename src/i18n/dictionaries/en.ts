@@ -30,7 +30,7 @@ export const en: Dictionary = {
   apps: {
     title: "Apps and platforms",
     intro:
-      "Three Flutter apps published on Google Play and one public-transport web platform.",
+      "Four Flutter apps published on Google Play and one public-transport web platform.",
     viewOnPlay: "View on Google Play",
     viewOnPlayAria: "{name} — view on Google Play",
     screenshotsLabel: "{name} screenshots",
