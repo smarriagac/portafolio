@@ -1,6 +1,6 @@
 export const siteMetadata = {
   name: "Sebastian Marriaga",
-  url: "https://sm-portfolio.dev",
+  url: "https://www.smarriagac.dev",
 } as const;
 
 export const socialLinks = [

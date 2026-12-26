@@ -17,7 +17,7 @@ describe("Sitemap", () => {
   });
 
   it("starts with the Spanish home and includes the English home", () => {
-    expect(entries[0].url).toMatch(/sm-portfolio\.dev$/);
+    expect(entries[0].url).toMatch(/www\.smarriagac\.dev$/);
     expect(entries.some((e) => e.url.endsWith("/en"))).toBe(true);
   });
 
